@@ -830,6 +830,11 @@ document.getElementById("lang").addEventListener("click", () => setLang(LANG ===
   }));
 
   const SEG = 3000; /* how long each part stays on screen */
+  /* YouTube puts its pause icon in the middle of the player for about 4 s each time a video starts playing,
+     so a player only comes on screen once it has been playing hidden for longer than that */
+  const WARM = 4800;
+  const N = 4; /* players per background: one on screen, the others warm up the next parts */
+  const now = () => performance.now();
   const dur = {};
   const bg = (card, ids, o = {}) => {
     if (!card || !ids.length) return;
@@ -839,8 +844,7 @@ document.getElementById("lang").addEventListener("click", () => setLang(LANG ===
     box.setAttribute("aria-hidden", "true");
     const img = card.querySelector(":scope > img");
     if (img) img.after(box); else card.prepend(box);
-    /* three players: one on screen, the others fetch the next parts in advance */
-    const ps = [0, 1, 2].map(() => {
+    const ps = Array.from({ length: N }, () => {
       const w = document.createElement("span");
       w.className = "p";
       w.style.width = PW + "px";
@@ -848,7 +852,7 @@ document.getElementById("lang").addEventListener("click", () => setLang(LANG ===
       const d = document.createElement("div");
       w.appendChild(d);
       box.appendChild(w);
-      return { w, d, pl: null, st: "idle", vid: "" };
+      return { w, d, pl: null, st: "idle", vid: "", t1: 0 };
     });
     /* the hero uses CSS zoom instead of a scale transform: sharper, and no thin seam line across the video */
     const useZoom = o.zoom && window.CSS && CSS.supports("zoom", "2");
@@ -872,11 +876,13 @@ document.getElementById("lang").addEventListener("click", () => setLang(LANG ===
     const call = (p, f) => { try { p.pl[f](); } catch (e) {} };
     const load = p => {
       p.st = "loading";
+      p.t1 = 0;
       p.vid = order[k++ % order.length];
       const d = dur[p.vid];
       const at = d > 20 ? Math.floor(d * (0.1 + Math.random() * 0.7)) : 15 + Math.floor(Math.random() * 45);
       try { p.pl.loadVideoById({ videoId: p.vid, startSeconds: at }); } catch (e) {}
     };
+    const warm = p => p.st === "warm" && p.t1 > 0 && now() - p.t1 >= WARM;
     const arm = () => {
       clearTimeout(timer);
       due = false;
@@ -886,8 +892,6 @@ document.getElementById("lang").addEventListener("click", () => setLang(LANG ===
       const old = cur;
       cur = p;
       p.st = "on";
-      /* no play/pause calls on the visible player: YouTube flashes its play/pause icon when they happen */
-      try { if (p.pl.getPlayerState() === 2) p.pl.playVideo(); } catch (e) {}
       p.w.classList.add("on");
       if (old) {
         old.st = "idle";
@@ -897,8 +901,8 @@ document.getElementById("lang").addEventListener("click", () => setLang(LANG ===
       arm();
     };
     const next = () => {
-      if (!due && cur) return;
-      const p = ps.find(x => x.st === "ready");
+      if (!visible || (!due && cur)) return;
+      const p = ps.find(warm);
       if (p) show(p);
     };
     const boot = () => {
@@ -912,14 +916,22 @@ document.getElementById("lang").addEventListener("click", () => setLang(LANG ===
               if (visible) load(p);
             },
             onStateChange: e => {
-              if (p.st !== "loading") return;
-              if (e.data === 0) { try { dur[p.vid] = p.pl.getDuration(); } catch (x) {} load(p); return; }
-              if (e.data !== 1) return;
-              try { dur[p.vid] = p.pl.getDuration(); } catch (x) {}
-              p.st = "ready"; /* it keeps playing hidden until its turn */
-              next();
+              const s = e.data;
+              p.t1 = s === 1 ? now() : 0;
+              if (s === 1) { try { dur[p.vid] = p.pl.getDuration(); } catch (x) {} }
+              if (p === cur) {
+                /* the part on screen stopped or stalled: move on as soon as another one is warm */
+                if (s !== 1) { due = true; next(); }
+                return;
+              }
+              if (p.st !== "loading" && p.st !== "warm") return;
+              if (s === 0) { load(p); return; }
+              if (s !== 1) return;
+              if (!visible) { call(p, "pauseVideo"); return; }
+              p.st = "warm"; /* it plays hidden until YouTube's icon is gone, then waits for its turn */
+              setTimeout(next, WARM + 60);
             },
-            onError: () => { if (p.st === "loading" && ++fails < ids.length * 3) load(p); }
+            onError: () => { if ((p.st === "loading" || p.st === "warm") && ++fails < ids.length * 3) load(p); }
           }
         });
       });
@@ -928,13 +940,9 @@ document.getElementById("lang").addEventListener("click", () => setLang(LANG ===
       visible = es[0].isIntersecting;
       if (visible) {
         if (!started) { started = true; api().then(boot); return; }
-        /* start again with fresh parts instead of resuming, which would flash YouTube's play icon */
-        cur = null;
-        ps.forEach(p => {
-          p.w.classList.remove("on");
-          if (p.st === "loading") call(p, "playVideo");
-          else if (p.pl && p.pl.loadVideoById) load(p);
-        });
+        /* the last part stays as a still picture while fresh parts warm up, then the motion carries on */
+        due = true;
+        ps.forEach(p => { if (p !== cur && p.pl && p.pl.loadVideoById) load(p); });
       } else {
         clearTimeout(timer);
         due = false;
