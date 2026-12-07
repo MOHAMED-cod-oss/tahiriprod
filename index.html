@@ -45,6 +45,13 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--gold);outline-offse
 @keyframes lgSh{0%{transform:translateX(0)}28%,100%{transform:translateX(1420px)}}
 @media (max-width:700px){.logo .nlg{height:24px;width:83px}}
 @media (prefers-reduced-motion:reduce){.lgo,.lgo *{animation:none!important}.lgo{opacity:1}.lgo .sh{display:none}}
+#top>.hsc{position:absolute;left:0;right:0;bottom:22px;z-index:2;width:max-content;margin:0 auto;display:flex;flex-direction:column;align-items:center;gap:11px;font:500 13px/1 Oswald,"Arial Narrow",sans-serif;letter-spacing:.42em;text-indent:.42em;text-transform:uppercase;color:#ffffffb3;text-decoration:none;animation:fup .9s ease 3.6s both;transition:color .3s}
+#top>.hsc:hover{color:#fff}
+#top>.hsc i{position:relative;width:1px;height:30px;background:#ffffff2e;overflow:hidden}
+#top>.hsc i::after{content:"";position:absolute;left:0;top:-40%;width:1px;height:40%;background:#fff;animation:hscL 2.2s cubic-bezier(.6,0,.4,1) infinite}
+@keyframes hscL{to{top:100%}}
+@media (max-height:600px){#top>.hsc{display:none}}
+@media (prefers-reduced-motion:reduce){#top>.hsc i::after{animation:none;top:0}}
 </style>
 </head>
 <body>
@@ -255,7 +262,8 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--gold);outline-offse
     <div><b>Photo</b><span>Food · Property · Events · Portraits</span></div>
   </div>
   <div class="cta"><a class="btn main" href="#contact">Book a shoot</a><button class="btn" id="reel" type="button"><span class="pi"></span>Watch showreel</button></div>
-  </header>
+  <a class="hsc" href="#work" aria-label="Scroll to recent work">Scroll<i></i></a>
+</header>
 
 <style>
 .whead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:16px;margin-bottom:32px}
