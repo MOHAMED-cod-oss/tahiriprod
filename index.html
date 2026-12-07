@@ -255,8 +255,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--gold);outline-offse
     <div><b>Photo</b><span>Food · Property · Events · Portraits</span></div>
   </div>
   <div class="cta"><a class="btn main" href="#contact">Book a shoot</a><button class="btn" id="reel" type="button"><span class="pi"></span>Watch showreel</button></div>
-  <div class="marq" aria-label="Clients"><div class="tr" id="mq"></div></div>
-</header>
+  </header>
 
 <style>
 .whead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:16px;margin-bottom:32px}
@@ -638,8 +637,6 @@ if (projects.every(p => p.yt || p.img)) document.getElementById("note").remove()
   if (!calm && frames.length) { addEventListener("scroll", () => { if (!busy) { busy = true; requestAnimationFrame(fx); } }, {passive: true}); fx(); }
 }
 
-const loop = a => a.concat(a).map(x => `<span>${esc(x)}</span>`).join("");
-document.getElementById("mq").innerHTML = loop(clients);
 const w = (words, first) => { const one = words.map((x, i) => `<span class="${(i % 2 === 0) === first ? "o" : "f"}">${esc(x)}</span><span class="s${i % 2 ? "" : " k"}"></span>`).join(""); return one + one; };
 document.getElementById("w1").innerHTML = w(["Music videos","Real estate","Food","Sport","Podcasts","Photo"], true);
 document.getElementById("w2").innerHTML = w(["Stories","Frames","Colour","Drone","Live","Portraits"], false);
