@@ -886,12 +886,13 @@ document.getElementById("lang").addEventListener("click", () => setLang(LANG ===
       const old = cur;
       cur = p;
       p.st = "on";
-      call(p, "playVideo");
+      /* no play/pause calls on the visible player: YouTube flashes its play/pause icon when they happen */
+      try { if (p.pl.getPlayerState() === 2) p.pl.playVideo(); } catch (e) {}
       p.w.classList.add("on");
       if (old) {
         old.st = "idle";
         old.w.classList.remove("on");
-        setTimeout(() => { if (old.st === "idle") { call(old, "pauseVideo"); if (visible) load(old); } }, 700);
+        setTimeout(() => { if (old.st === "idle" && visible) load(old); }, 700);
       }
       arm();
     };
@@ -915,8 +916,7 @@ document.getElementById("lang").addEventListener("click", () => setLang(LANG ===
               if (e.data === 0) { try { dur[p.vid] = p.pl.getDuration(); } catch (x) {} load(p); return; }
               if (e.data !== 1) return;
               try { dur[p.vid] = p.pl.getDuration(); } catch (x) {}
-              p.st = "ready";
-              if (cur) call(p, "pauseVideo"); /* keep it buffered until its turn */
+              p.st = "ready"; /* it keeps playing hidden until its turn */
               next();
             },
             onError: () => { if (p.st === "loading" && ++fails < ids.length * 3) load(p); }
@@ -928,11 +928,13 @@ document.getElementById("lang").addEventListener("click", () => setLang(LANG ===
       visible = es[0].isIntersecting;
       if (visible) {
         if (!started) { started = true; api().then(boot); return; }
+        /* start again with fresh parts instead of resuming, which would flash YouTube's play icon */
+        cur = null;
         ps.forEach(p => {
-          if (p.st === "on" || p.st === "loading") call(p, "playVideo");
-          else if (p.st === "idle" && p.pl && p.pl.loadVideoById) load(p);
+          p.w.classList.remove("on");
+          if (p.st === "loading") call(p, "playVideo");
+          else if (p.pl && p.pl.loadVideoById) load(p);
         });
-        if (cur) arm();
       } else {
         clearTimeout(timer);
         due = false;
