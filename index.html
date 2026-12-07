@@ -782,14 +782,11 @@ const setLang = L => {
 };
 document.getElementById("lang").addEventListener("click", () => setLang(LANG === "en" ? "fr" : "en"));
 { let saved = null; try { saved = localStorage.getItem("lang"); } catch (e) {} if (saved === "fr") setLang("fr"); }
-/* music videos card: moving, blurred background made of short parts of each clip */
+/* film cards: moving, blurred backgrounds made of short parts of the clips (music videos, sport) */
 (() => {
-  const card = document.querySelector('.frame[data-i="0"]');
-  if (!card || typeof music === "undefined" || !("IntersectionObserver" in window)) return;
+  if (!("IntersectionObserver" in window)) return;
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   if (navigator.connection && navigator.connection.saveData) return;
-  const ids = music.map(m => m.id).filter(Boolean);
-  if (!ids.length) return;
 
   const st = document.createElement("style");
   st.textContent = ".frame .bgv{position:absolute;inset:-12px;overflow:hidden;filter:blur(5px) brightness(.78);pointer-events:none}" +
@@ -797,102 +794,119 @@ document.getElementById("lang").addEventListener("click", () => setLang(LANG ===
     ".frame .bgv .p.on{opacity:1}.frame .bgv iframe{width:100%;height:100%;border:0;display:block}";
   document.head.appendChild(st);
 
-  const box = document.createElement("span");
-  box.className = "bgv";
-  box.setAttribute("aria-hidden", "true");
-  const img = card.querySelector("img");
-  if (img) img.after(box); else card.prepend(box);
-  /* three players: one on screen, the others fetch the next clips in advance */
-  const ps = [0, 1, 2].map(() => {
-    const w = document.createElement("span");
-    w.className = "p";
-    const d = document.createElement("div");
-    w.appendChild(d);
-    box.appendChild(w);
-    return { w, d, pl: null, st: "idle" };
-  });
-  const fit = () => {
-    const s = Math.max(box.offsetWidth / 640, box.offsetHeight / 360) * 1.32;
-    ps.forEach(p => { p.w.style.transform = "translate(-50%,-50%) scale(" + s + ")"; });
-  };
-  fit();
-  addEventListener("resize", fit);
-
-  const SEG = 3000; /* how long each clip stays on screen */
-  const order = ids.slice().sort(() => Math.random() - 0.5);
-  let k = 0, cur = null, timer = 0, visible = false, started = false, fails = 0, due = false;
-  const call = (p, f) => { try { p.pl[f](); } catch (e) {} };
-  const load = p => {
-    p.st = "loading";
-    try { p.pl.loadVideoById({ videoId: order[k++ % order.length], startSeconds: 35 + Math.floor(Math.random() * 70) }); } catch (e) {}
-  };
-  const arm = () => {
-    clearTimeout(timer);
-    due = false;
-    timer = setTimeout(() => { due = true; next(); }, SEG);
-  };
-  const show = p => {
-    const old = cur;
-    cur = p;
-    p.st = "on";
-    call(p, "playVideo");
-    p.w.classList.add("on");
-    if (old) {
-      old.st = "idle";
-      old.w.classList.remove("on");
-      setTimeout(() => { if (old.st === "idle") { call(old, "pauseVideo"); if (visible) load(old); } }, 700);
-    }
-    arm();
-  };
-  const next = () => {
-    if (!due && cur) return;
-    const p = ps.find(x => x.st === "ready");
-    if (p) show(p);
-  };
-  const boot = () => {
-    ps.forEach(p => {
-      p.pl = new YT.Player(p.d, {
-        width: 640, height: 360, host: "https://www.youtube-nocookie.com",
-        playerVars: { autoplay: 0, mute: 1, controls: 0, playsinline: 1, rel: 0, iv_load_policy: 3, disablekb: 1, fs: 0, modestbranding: 1, origin: location.origin },
-        events: {
-          onReady: () => {
-            try { p.pl.mute(); p.pl.getIframe().setAttribute("tabindex", "-1"); } catch (e) {}
-            if (visible) load(p);
-          },
-          onStateChange: e => {
-            if (e.data !== 1 || p.st !== "loading") return;
-            p.st = "ready";
-            if (cur) call(p, "pauseVideo"); /* keep it buffered until its turn */
-            next();
-          },
-          onError: () => { if (p.st === "loading" && ++fails < ids.length * 2) load(p); }
-        }
-      });
-    });
-  };
-  const api = () => {
-    if (window.YT && YT.Player) return boot();
+  let apiP = null;
+  const api = () => apiP || (apiP = new Promise(res => {
+    if (window.YT && YT.Player) return res();
     const prev = window.onYouTubeIframeAPIReady;
-    window.onYouTubeIframeAPIReady = () => { try { if (prev) prev(); } catch (e) {} boot(); };
+    window.onYouTubeIframeAPIReady = () => { try { if (prev) prev(); } catch (e) {} res(); };
     const s = document.createElement("script");
     s.src = "https://www.youtube.com/iframe_api";
     document.head.appendChild(s);
-  };
-  new IntersectionObserver(es => {
-    visible = es[0].isIntersecting;
-    if (visible) {
-      if (!started) { started = true; api(); return; }
-      ps.forEach(p => {
-        if (p.st === "on" || p.st === "loading") call(p, "playVideo");
-        else if (p.st === "idle" && p.pl && p.pl.loadVideoById) load(p);
-      });
-      if (cur) arm();
-    } else {
+  }));
+
+  const SEG = 3000; /* how long each part stays on screen */
+  const dur = {};
+  const bg = (card, ids) => {
+    if (!card || !ids.length) return;
+    const box = document.createElement("span");
+    box.className = "bgv";
+    box.setAttribute("aria-hidden", "true");
+    const img = card.querySelector("img");
+    if (img) img.after(box); else card.prepend(box);
+    /* three players: one on screen, the others fetch the next parts in advance */
+    const ps = [0, 1, 2].map(() => {
+      const w = document.createElement("span");
+      w.className = "p";
+      const d = document.createElement("div");
+      w.appendChild(d);
+      box.appendChild(w);
+      return { w, d, pl: null, st: "idle", vid: "" };
+    });
+    const fit = () => {
+      const s = Math.max(box.offsetWidth / 640, box.offsetHeight / 360) * 1.32;
+      ps.forEach(p => { p.w.style.transform = "translate(-50%,-50%) scale(" + s + ")"; });
+    };
+    fit();
+    addEventListener("resize", fit);
+
+    const order = ids.slice().sort(() => Math.random() - 0.5);
+    let k = 0, cur = null, timer = 0, visible = false, started = false, fails = 0, due = false;
+    const call = (p, f) => { try { p.pl[f](); } catch (e) {} };
+    const load = p => {
+      p.st = "loading";
+      p.vid = order[k++ % order.length];
+      const d = dur[p.vid];
+      const at = d > 20 ? Math.floor(d * (0.1 + Math.random() * 0.7)) : 15 + Math.floor(Math.random() * 45);
+      try { p.pl.loadVideoById({ videoId: p.vid, startSeconds: at }); } catch (e) {}
+    };
+    const arm = () => {
       clearTimeout(timer);
       due = false;
-      ps.forEach(p => call(p, "pauseVideo"));
-    }
-  }, { threshold: 0.05 }).observe(card);
+      timer = setTimeout(() => { due = true; next(); }, SEG);
+    };
+    const show = p => {
+      const old = cur;
+      cur = p;
+      p.st = "on";
+      call(p, "playVideo");
+      p.w.classList.add("on");
+      if (old) {
+        old.st = "idle";
+        old.w.classList.remove("on");
+        setTimeout(() => { if (old.st === "idle") { call(old, "pauseVideo"); if (visible) load(old); } }, 700);
+      }
+      arm();
+    };
+    const next = () => {
+      if (!due && cur) return;
+      const p = ps.find(x => x.st === "ready");
+      if (p) show(p);
+    };
+    const boot = () => {
+      ps.forEach(p => {
+        p.pl = new YT.Player(p.d, {
+          width: 640, height: 360, host: "https://www.youtube-nocookie.com",
+          playerVars: { autoplay: 0, mute: 1, controls: 0, playsinline: 1, rel: 0, iv_load_policy: 3, disablekb: 1, fs: 0, modestbranding: 1, origin: location.origin },
+          events: {
+            onReady: () => {
+              try { p.pl.mute(); p.pl.getIframe().setAttribute("tabindex", "-1"); } catch (e) {}
+              if (visible) load(p);
+            },
+            onStateChange: e => {
+              if (p.st !== "loading") return;
+              if (e.data === 0) { try { dur[p.vid] = p.pl.getDuration(); } catch (x) {} load(p); return; }
+              if (e.data !== 1) return;
+              try { dur[p.vid] = p.pl.getDuration(); } catch (x) {}
+              p.st = "ready";
+              if (cur) call(p, "pauseVideo"); /* keep it buffered until its turn */
+              next();
+            },
+            onError: () => { if (p.st === "loading" && ++fails < ids.length * 3) load(p); }
+          }
+        });
+      });
+    };
+    new IntersectionObserver(es => {
+      visible = es[0].isIntersecting;
+      if (visible) {
+        if (!started) { started = true; api().then(boot); return; }
+        ps.forEach(p => {
+          if (p.st === "on" || p.st === "loading") call(p, "playVideo");
+          else if (p.st === "idle" && p.pl && p.pl.loadVideoById) load(p);
+        });
+        if (cur) arm();
+      } else {
+        clearTimeout(timer);
+        due = false;
+        ps.forEach(p => call(p, "pauseVideo"));
+      }
+    }, { threshold: 0.05 }).observe(card);
+  };
+
+  const frame = i => document.querySelector('.frame[data-i="' + i + '"]');
+  if (typeof music !== "undefined") bg(frame(0), music.map(m => m.id).filter(Boolean));
+  /* sport: only the horizontal YouTube videos, so the picture fills the card */
+  if (typeof sport !== "undefined") bg(frame(1), sport.filter(v => v.id && !v.vert).map(v => v.id));
 })();
 }
 </script>
