@@ -838,14 +838,13 @@ document.getElementById("lang").addEventListener("click", () => setLang(LANG ===
   /* YouTube puts its pause icon in the middle of the player for about 4 s each time a video starts playing,
      so a player only comes on screen once it has been playing hidden for longer than that */
   const WARM = 4800;
-  const N = 4; /* players per background: one on screen, the others warm up the next parts */
   const now = () => performance.now();
   const dur = {};
-  /* the film cards get their parts ready a little before they come into view, but only once the hero has its first part
-     on screen (or is out of view), so the hero is not slowed down at page load */
+  /* the film cards set up their players once the hero has its first part on screen (or is out of view), so the hero
+     is not slowed down at page load, and have a first part ready before they come into view */
   let openGate;
   const gate = new Promise(r => { openGate = r; });
-  setTimeout(() => openGate(), 4000);
+  setTimeout(() => openGate(), 15000);
   const bg = (card, ids, o = {}) => {
     if (!card || !ids.length) return;
     const PW = o.w || 640, PH = o.h || 360;
@@ -854,7 +853,8 @@ document.getElementById("lang").addEventListener("click", () => setLang(LANG ===
     box.setAttribute("aria-hidden", "true");
     const img = card.querySelector(":scope > img");
     if (img) img.after(box); else card.prepend(box);
-    const ps = Array.from({ length: N }, () => {
+    /* one player on screen, the others warm up the next parts (YouTube streams each one in high quality, so the cards use fewer) */
+    const ps = Array.from({ length: o.n || 3 }, () => {
       const w = document.createElement("span");
       w.className = "p";
       w.style.width = PW + "px";
@@ -884,15 +884,38 @@ document.getElementById("lang").addEventListener("click", () => setLang(LANG ===
     const order = ids.slice().sort(() => Math.random() - 0.5);
     let k = 0, cur = null, timer = 0, visible = false, started = false, fails = 0, due = false;
     const call = (p, f) => { try { p.pl[f](); } catch (e) {} };
-    const load = p => {
-      p.st = "loading";
+    /* a random part of the next video, with room left before its end */
+    const pick = p => {
       p.t1 = 0;
+      p.played = false;
       p.vid = order[k++ % order.length];
       const d = dur[p.vid];
-      const at = d > 20 ? Math.floor(d * (0.1 + Math.random() * 0.7)) : 15 + Math.floor(Math.random() * 45);
-      try { p.pl.loadVideoById({ videoId: p.vid, startSeconds: at }); } catch (e) {}
+      return { videoId: p.vid, startSeconds: d > 40 ? Math.floor(Math.min(d * (0.08 + Math.random() * 0.74), d - 25)) : d > 0 ? 2 + Math.floor(Math.random() * 8) : 15 + Math.floor(Math.random() * 45) };
     };
+    /* the players start one after the other, so the first part does not share the connection with the others */
+    const kick = () => {
+      if (!visible || ps.some(x => x.st === "loading" && now() - x.t0 < 9000)) return;
+      /* a card that is near but not on screen yet keeps just one part ready */
+      if (!o.hero && !inView() && ps.some(x => x.st === "loading" || x.st === "warm" || x.st === "on")) return;
+      const q = ps.find(x => x.st === "queued");
+      if (!q) return;
+      q.st = "loading";
+      q.t0 = now();
+      setTimeout(kick, 9100);
+      if (q.cued) { q.cued = false; call(q, "playVideo"); }
+      else { try { q.pl.loadVideoById(pick(q)); } catch (e) {} }
+    };
+    const load = p => {
+      if (p.st === "on" || p.st === "idle" || p.st === "warm") call(p, "pauseVideo");
+      p.st = "queued";
+      p.cued = false;
+      p.t1 = 0;
+      kick();
+    };
+    /* a card prepares its players early without playing them (cheap), so its parts are ready soon after it comes near */
+    const cue = p => { p.st = "cued"; try { p.pl.cueVideoById(pick(p)); } catch (e) {} };
     const warm = p => p.st === "warm" && p.t1 > 0 && now() - p.t1 >= WARM;
+    const left = p => { try { return p.pl.getDuration() - p.pl.getCurrentTime(); } catch (e) { return 99; } };
     const arm = () => {
       clearTimeout(timer);
       due = false;
@@ -912,7 +935,10 @@ document.getElementById("lang").addEventListener("click", () => setLang(LANG ===
       arm();
     };
     const next = () => {
+      kick();
       if (!visible || (!due && cur)) return;
+      /* a part too close to the end of its video would stop on screen: fetch another one instead */
+      ps.forEach(p => { if (warm(p) && left(p) < SEG / 1000 + 1.5) load(p); });
       const p = ps.find(warm);
       if (p) show(p);
     };
@@ -924,13 +950,17 @@ document.getElementById("lang").addEventListener("click", () => setLang(LANG ===
           events: {
             onReady: () => {
               try { p.pl.mute(); p.pl.getIframe().setAttribute("tabindex", "-1"); } catch (e) {}
-              if (visible) load(p);
+              if (visible) load(p); else cue(p);
             },
             onStateChange: e => {
               const s = e.data;
-              p.t1 = s === 1 ? now() : 0;
+              /* after a short stall YouTube only flashes its icon briefly, so a player that was already playing needs less time */
+              p.t1 = s !== 1 ? 0 : p.played ? now() - WARM + 1500 : now();
+              if (s === 1) p.played = true;
               if (s === 1) { try { dur[p.vid] = p.pl.getDuration(); } catch (x) {} }
               if (p === cur) {
+                /* the video on screen ended: take it away before YouTube shows its end screen */
+                if (s === 0) { p.w.classList.remove("on"); cur = null; load(p); }
                 /* the part on screen stopped or stalled: move on as soon as another one is warm */
                 if (s !== 1) { due = true; next(); }
                 return;
@@ -939,37 +969,61 @@ document.getElementById("lang").addEventListener("click", () => setLang(LANG ===
               if (s === 0) { load(p); return; }
               if (s !== 1) return;
               if (!visible) { call(p, "pauseVideo"); return; }
+              if (left(p) < (WARM + SEG) / 1000 + 2) { load(p); return; } /* too near the end of a short video */
               p.st = "warm"; /* it plays hidden until YouTube's icon is gone, then waits for its turn */
-              setTimeout(next, WARM + 60);
+              setTimeout(next, p.t1 + WARM - now() + 60);
+              kick();
             },
             onError: () => { if ((p.st === "loading" || p.st === "warm") && ++fails < ids.length * 3) load(p); }
           }
         });
       });
     };
-    new IntersectionObserver(es => {
-      visible = es[0].isIntersecting;
+    const inView = () => { const r = card.getBoundingClientRect(); return r.top < innerHeight && r.bottom > 0; };
+    /* a film card also counts as out of view once the next card has slid over most of it */
+    const covered = () => !!o.next && o.next.getBoundingClientRect().top - card.getBoundingClientRect().top < card.offsetHeight * 0.5;
+    let inter = false;
+    const startUp = () => { if (!started) { started = true; api().then(boot); } };
+    if (!o.hero) gate.then(startUp);
+    const setVis = () => {
+      const v = inter && !covered();
+      if (v === visible) return;
+      visible = v;
       if (visible) {
-        if (!started) { started = true; (o.hero ? api() : gate.then(api)).then(boot); return; }
+        if (!started) { if (o.hero) startUp(); return; }
         /* the last part stays as a still picture while fresh parts warm up, then the motion carries on */
         due = true;
-        ps.forEach(p => { if (p !== cur && p.pl && p.pl.loadVideoById) load(p); });
+        ps.forEach(p => {
+          if (p === cur || !p.pl || !p.pl.loadVideoById) return;
+          if (p.st === "cued") { p.st = "queued"; p.cued = true; } else load(p);
+        });
+        kick();
       } else {
         if (o.hero) openGate();
         clearTimeout(timer);
         due = false;
         ps.forEach(p => call(p, "pauseVideo"));
       }
-    }, o.hero ? { threshold: 0.05 } : { rootMargin: "100% 0px" }).observe(card);
+    };
+    new IntersectionObserver(es => { inter = es[0].isIntersecting; setVis(); },
+      o.hero ? { threshold: 0.05 } : { rootMargin: "150% 0px" }).observe(card);
+    if (o.next) {
+      let busy = false;
+      addEventListener("scroll", () => {
+        if (busy || !inter) return;
+        busy = true;
+        requestAnimationFrame(() => { busy = false; setVis(); kick(); });
+      }, { passive: true });
+    }
   };
 
   const frame = i => document.querySelector('.frame[data-i="' + i + '"]');
   const mv = typeof music !== "undefined" ? music.map(m => m.id).filter(Boolean) : [];
   /* sport: only the horizontal YouTube videos, so the picture fills the frame */
   const sv = typeof sport !== "undefined" ? sport.filter(v => v.id && !v.vert).map(v => v.id) : [];
-  bg(document.querySelector("#top.hero"), mv.concat(sv), { w: 960, h: 540, cls: "hbg", zoom: true, hero: true });
-  bg(frame(0), mv);
-  bg(frame(1), sv);
+  bg(document.querySelector("#top.hero"), mv.concat(sv), { w: 960, h: 540, cls: "hbg", zoom: true, hero: true, n: 4 });
+  bg(frame(0), mv, { next: frame(1) });
+  bg(frame(1), sv, { next: frame(2) });
 })();
 }
 </script>
