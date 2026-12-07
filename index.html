@@ -782,7 +782,7 @@ const setLang = L => {
 };
 document.getElementById("lang").addEventListener("click", () => setLang(LANG === "en" ? "fr" : "en"));
 { let saved = null; try { saved = localStorage.getItem("lang"); } catch (e) {} if (saved === "fr") setLang("fr"); }
-/* film cards: moving, blurred backgrounds made of short parts of the clips (music videos, sport) */
+/* moving backgrounds made of short parts of the clips: the hero (sharp, darkened) and the film cards (blurred) */
 (() => {
   if (!("IntersectionObserver" in window)) return;
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -791,7 +791,12 @@ document.getElementById("lang").addEventListener("click", () => setLang(LANG ===
   const st = document.createElement("style");
   st.textContent = ".frame .bgv{position:absolute;inset:-12px;overflow:hidden;filter:blur(5px) brightness(.78);pointer-events:none}" +
     ".frame .bgv .p{position:absolute;left:50%;top:50%;width:640px;height:360px;opacity:0;transition:opacity .6s ease}" +
-    ".frame .bgv .p.on{opacity:1}.frame .bgv iframe{width:100%;height:100%;border:0;display:block}";
+    ".frame .bgv .p.on{opacity:1}.frame .bgv iframe{width:100%;height:100%;border:0;display:block}" +
+    ".hero{isolation:isolate}.hero .hbg{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none}" +
+    ".hero .hbg .p{position:absolute;left:50%;top:50%;opacity:0;transition:opacity .6s ease;filter:brightness(.8) saturate(1.05)}" +
+    ".hero .hbg .p.on{opacity:1}.hero .hbg iframe{width:100%;height:100%;border:0;display:block}" +
+    ".hero .hbg::after{content:'';position:absolute;inset:0;background:radial-gradient(80% 75% at 50% 45%,transparent 0%,rgba(5,5,5,.45) 100%),linear-gradient(180deg,rgba(5,5,5,.35) 0%,rgba(5,5,5,.12) 40%,rgba(5,5,5,.85) 100%)}" +
+    ".hero .tag,.hero .lines{text-shadow:0 1px 10px rgba(0,0,0,.85)}";
   document.head.appendChild(st);
 
   let apiP = null;
@@ -806,24 +811,27 @@ document.getElementById("lang").addEventListener("click", () => setLang(LANG ===
 
   const SEG = 3000; /* how long each part stays on screen */
   const dur = {};
-  const bg = (card, ids) => {
+  const bg = (card, ids, o = {}) => {
     if (!card || !ids.length) return;
+    const PW = o.w || 640, PH = o.h || 360;
     const box = document.createElement("span");
-    box.className = "bgv";
+    box.className = o.cls || "bgv";
     box.setAttribute("aria-hidden", "true");
-    const img = card.querySelector("img");
+    const img = card.querySelector(":scope > img");
     if (img) img.after(box); else card.prepend(box);
     /* three players: one on screen, the others fetch the next parts in advance */
     const ps = [0, 1, 2].map(() => {
       const w = document.createElement("span");
       w.className = "p";
+      w.style.width = PW + "px";
+      w.style.height = PH + "px";
       const d = document.createElement("div");
       w.appendChild(d);
       box.appendChild(w);
       return { w, d, pl: null, st: "idle", vid: "" };
     });
     const fit = () => {
-      const s = Math.max(box.offsetWidth / 640, box.offsetHeight / 360) * 1.32;
+      const s = Math.max(box.offsetWidth / PW, box.offsetHeight / PH) * 1.32;
       ps.forEach(p => { p.w.style.transform = "translate(-50%,-50%) scale(" + s + ")"; });
     };
     fit();
@@ -865,7 +873,7 @@ document.getElementById("lang").addEventListener("click", () => setLang(LANG ===
     const boot = () => {
       ps.forEach(p => {
         p.pl = new YT.Player(p.d, {
-          width: 640, height: 360, host: "https://www.youtube-nocookie.com",
+          width: PW, height: PH, host: "https://www.youtube-nocookie.com",
           playerVars: { autoplay: 0, mute: 1, controls: 0, playsinline: 1, rel: 0, iv_load_policy: 3, disablekb: 1, fs: 0, modestbranding: 1, origin: location.origin },
           events: {
             onReady: () => {
@@ -904,9 +912,12 @@ document.getElementById("lang").addEventListener("click", () => setLang(LANG ===
   };
 
   const frame = i => document.querySelector('.frame[data-i="' + i + '"]');
-  if (typeof music !== "undefined") bg(frame(0), music.map(m => m.id).filter(Boolean));
-  /* sport: only the horizontal YouTube videos, so the picture fills the card */
-  if (typeof sport !== "undefined") bg(frame(1), sport.filter(v => v.id && !v.vert).map(v => v.id));
+  const mv = typeof music !== "undefined" ? music.map(m => m.id).filter(Boolean) : [];
+  /* sport: only the horizontal YouTube videos, so the picture fills the frame */
+  const sv = typeof sport !== "undefined" ? sport.filter(v => v.id && !v.vert).map(v => v.id) : [];
+  bg(document.querySelector("#top.hero"), mv.concat(sv), { w: 960, h: 540, cls: "hbg" });
+  bg(frame(0), mv);
+  bg(frame(1), sv);
 })();
 }
 </script>
