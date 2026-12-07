@@ -841,6 +841,11 @@ document.getElementById("lang").addEventListener("click", () => setLang(LANG ===
   const N = 4; /* players per background: one on screen, the others warm up the next parts */
   const now = () => performance.now();
   const dur = {};
+  /* the film cards get their parts ready a little before they come into view, but only once the hero has its first part
+     on screen (or is out of view), so the hero is not slowed down at page load */
+  let openGate;
+  const gate = new Promise(r => { openGate = r; });
+  setTimeout(() => openGate(), 4000);
   const bg = (card, ids, o = {}) => {
     if (!card || !ids.length) return;
     const PW = o.w || 640, PH = o.h || 360;
@@ -898,6 +903,7 @@ document.getElementById("lang").addEventListener("click", () => setLang(LANG ===
       cur = p;
       p.st = "on";
       p.w.classList.add("on");
+      if (o.hero) openGate();
       if (old) {
         old.st = "idle";
         old.w.classList.remove("on");
@@ -944,23 +950,24 @@ document.getElementById("lang").addEventListener("click", () => setLang(LANG ===
     new IntersectionObserver(es => {
       visible = es[0].isIntersecting;
       if (visible) {
-        if (!started) { started = true; api().then(boot); return; }
+        if (!started) { started = true; (o.hero ? api() : gate.then(api)).then(boot); return; }
         /* the last part stays as a still picture while fresh parts warm up, then the motion carries on */
         due = true;
         ps.forEach(p => { if (p !== cur && p.pl && p.pl.loadVideoById) load(p); });
       } else {
+        if (o.hero) openGate();
         clearTimeout(timer);
         due = false;
         ps.forEach(p => call(p, "pauseVideo"));
       }
-    }, { threshold: 0.05 }).observe(card);
+    }, o.hero ? { threshold: 0.05 } : { rootMargin: "100% 0px" }).observe(card);
   };
 
   const frame = i => document.querySelector('.frame[data-i="' + i + '"]');
   const mv = typeof music !== "undefined" ? music.map(m => m.id).filter(Boolean) : [];
   /* sport: only the horizontal YouTube videos, so the picture fills the frame */
   const sv = typeof sport !== "undefined" ? sport.filter(v => v.id && !v.vert).map(v => v.id) : [];
-  bg(document.querySelector("#top.hero"), mv.concat(sv), { w: 960, h: 540, cls: "hbg", zoom: true });
+  bg(document.querySelector("#top.hero"), mv.concat(sv), { w: 960, h: 540, cls: "hbg", zoom: true, hero: true });
   bg(frame(0), mv);
   bg(frame(1), sv);
 })();
