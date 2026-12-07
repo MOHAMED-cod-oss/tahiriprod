@@ -830,9 +830,19 @@ document.getElementById("lang").addEventListener("click", () => setLang(LANG ===
       box.appendChild(w);
       return { w, d, pl: null, st: "idle", vid: "" };
     });
+    /* the hero uses CSS zoom instead of a scale transform: sharper, and no thin seam line across the video */
+    const useZoom = o.zoom && window.CSS && CSS.supports("zoom", "2");
     const fit = () => {
-      const s = Math.max(box.offsetWidth / PW, box.offsetHeight / PH) * 1.32;
-      ps.forEach(p => { p.w.style.transform = "translate(-50%,-50%) scale(" + s + ")"; });
+      const W = box.offsetWidth, H = box.offsetHeight;
+      const s = Math.max(W / PW, H / PH) * 1.32;
+      ps.forEach(p => {
+        if (useZoom) {
+          p.w.style.transform = "none";
+          p.w.style.zoom = s;
+          p.w.style.left = (W - PW * s) / 2 / s + "px";
+          p.w.style.top = (H - PH * s) / 2 / s + "px";
+        } else p.w.style.transform = "translate(-50%,-50%) scale(" + s + ")";
+      });
     };
     fit();
     addEventListener("resize", fit);
@@ -915,7 +925,7 @@ document.getElementById("lang").addEventListener("click", () => setLang(LANG ===
   const mv = typeof music !== "undefined" ? music.map(m => m.id).filter(Boolean) : [];
   /* sport: only the horizontal YouTube videos, so the picture fills the frame */
   const sv = typeof sport !== "undefined" ? sport.filter(v => v.id && !v.vert).map(v => v.id) : [];
-  bg(document.querySelector("#top.hero"), mv.concat(sv), { w: 960, h: 540, cls: "hbg" });
+  bg(document.querySelector("#top.hero"), mv.concat(sv), { w: 960, h: 540, cls: "hbg", zoom: true });
   bg(frame(0), mv);
   bg(frame(1), sv);
 })();
