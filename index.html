@@ -553,7 +553,7 @@ const restos = [
   {n:"Fame Agency", p:"Agency", h:"fame___agency"}
 ];
 /* restaurant videos (Google Drive). dthumb = use Drive's own thumbnail */
-const restoGroups = ["Folie", "Lola Taberna", "Pomo Dolce", "Ambiance"];
+const restoGroups = ["Folie", "Lola Taberna", "Leopard", "Pomo Dolce", "Ambiance"];
 const restoVideos = [
   {g:"Folie", a:"Folie Bouznika", t:"Beach club · Bouznika", drive:"1O4QfsPIYb4sTrQAj0Li1lRQK3-iWVPJS", img:"folieClub", vert:true},
   {g:"Folie", a:"Interior design", t:"Folie", id:"nfReLrZolv4", oar:true, vert:true},
@@ -569,6 +569,7 @@ const restoVideos = [
   {g:"Folie", a:"Drone", t:"Bouznika", drive:"1oFrS6rg3b0Ozkt0FEm4giATrqiYKf0H5", ps:"Drone", pk:"Folie Bouznika", vert:true},
   {g:"Lola Taberna", a:"Food", t:"Lola Taberna · Cabo Negro", id:"IeaW4YzURVI", img:"lolaFood", vert:true},
   {g:"Lola Taberna", a:"Ambiance", t:"Dancer show · Lola Taberna · Cabo Negro", id:"4pKP9M2Vewo", img:"lolaAmb", vert:true},
+  {g:"Leopard", a:"Safari night", t:"Leopard · Marrakech", ig:"DRmk6leDNPc", img:"leopard-reel.jpg", vert:true},
   {g:"Pomo Dolce", a:"Spaghetti", t:"Pomo Dolce", id:"K7J87rzGm0k", oar:true, vert:true},
   {g:"Ambiance", a:"SO", t:"DJ set · Ambiance", id:"2Njqx3BvgAc", oar:true, vert:true}
 ];
@@ -725,7 +726,7 @@ const close = () => { lb.classList.remove("on"); box.innerHTML = ""; };
 document.getElementById("stack").addEventListener("click", e => { const c = e.target.closest(".frame"); if (!c) return; const p = projects[+c.dataset.i]; if (p.go) { openPanel(p.go); return; } open(p, p.t); });
 document.getElementById("mv").addEventListener("click", e => { const c = e.target.closest(".clip"); if (!c) return; const m = music[+c.dataset.m]; open({yt: m.id}, m.a + " - " + m.t); });
 document.getElementById("sv").addEventListener("click", e => { const c = e.target.closest(".clip"); if (!c) return; const v = sport[+c.dataset.s]; open(v.ig ? {ig: v.ig} : v.drive ? {drive: v.drive, vert: v.vert} : {yt: v.id, vert: v.vert}, v.a + " - " + v.t); });
-document.getElementById("rv").addEventListener("click", e => { const c = e.target.closest(".clip"); if (!c) return; const v = restoVideos[+c.dataset.s]; open(v.drive ? {drive: v.drive, vert: v.vert} : {yt: v.id, vert: v.vert}, v.a + " - " + v.t); });
+document.getElementById("rv").addEventListener("click", e => { const c = e.target.closest(".clip"); if (!c) return; const v = restoVideos[+c.dataset.s]; open(v.ig ? {ig: v.ig} : v.drive ? {drive: v.drive, vert: v.vert} : {yt: v.id, vert: v.vert}, v.a + " - " + v.t); });
 document.getElementById("reel").addEventListener("click", () => open({yt: SHOWREEL, list: PLAYLIST}, "Showreel"));
 document.getElementById("lbx").addEventListener("click", close);
 lb.addEventListener("click", e => { if (e.target === lb) close(); });
