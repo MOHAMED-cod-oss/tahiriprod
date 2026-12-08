@@ -295,7 +295,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--gold);outline-offse
 .note{color:var(--mute);margin-top:22px}
 </style>
 <section class="band" id="work"><div class="wrap">
-  <div class="whead"><h2>Recent <span>work</span></h2><p>Music videos, sport, property tours, restaurant campaigns and live productions.</p></div>
+  <div class="whead"><h2>Recent <span>work</span></h2><p>Music videos, sport and restaurant campaigns.</p></div>
   <div class="stack" id="stack"></div>
   <p class="note mono" id="note">More videos and photos coming soon</p>
 </div></section>
@@ -536,10 +536,7 @@ const sport = [
 const projects = [
   {t:"Music videos", type:"Film", d:"14 official clips for Moroccan artists", yt:"CHa6FmcKpT8", img:"", go:"music"},
   {t:"Sport", type:"Film", d:"Football · Basketball · Gym & Fitness", yt:"OBbWUQD9NLk", img:"", go:"sport"},
-  {t:"Restaurants", type:"Film", d:"Folie · Lola Taberna · Leopard · Isola · Pomo Dolce · Mazagan", yt:"", img:"folieClub", go:"restos"},
-  {t:"Real estate", type:"Film", d:"Property tours, interiors and drone", yt:"", img:""},
-  {t:"Podcasts & live", type:"Film", d:"Multi-camera recording and live streaming", yt:"", img:""},
-  {t:"Photography", type:"Photo", d:"Food, property, events and portraits", yt:"", img:""}
+  {t:"Restaurants", type:"Film", d:"Folie · Lola Taberna · Leopard · Isola · Pomo Dolce · Mazagan", yt:"", img:"folieClub", go:"restos"}
 ];
 const clients = ["Folie Bouznika","Lola Taberna","Isola Bouznika","Mazagan Beach Resort","Folie Cabo Negro","Pomo Dolce","Leopard Marrakech","Fame Agency","AS Salé Basketball","Wydad Basketball","MFitness Gym","Arena Fit"];
 const restos = [
@@ -741,7 +738,7 @@ const FR = {
   '.lines div:nth-child(2) span': "Food · Immobilier · Événements · Portraits",
   '.cta .btn.main': "Réserver un tournage", '#reel': '<span class="pi"></span>Voir le showreel',
   '#work h2': 'Projets <span>récents</span>',
-  '#work .whead p': "Clips musicaux, sport, visites immobilières, campagnes pour restaurants et productions en direct.",
+  '#work .whead p': "Clips musicaux, sport et campagnes pour restaurants.",
   '#note': "D'autres vidéos et photos arrivent bientôt",
   '#music h2': 'Clips <span>musicaux</span>', '#music .ph p': "Clips officiels pour des artistes marocains. Cliquez sur un clip pour le regarder.", '#music .shut': "Fermer ✕",
   '#restos h2': 'Restaurants <span>&amp; lieux</span>', '#restos .ph p': "Les lieux que j'ai filmés et photographiés. Cliquez sur un nom pour voir leur Instagram, ou sur une vidéo pour la regarder.", '#restos .shut': "Fermer ✕",
@@ -767,10 +764,7 @@ for (const sel in FR) { const el = document.querySelector(sel); if (el) EN[sel] 
 const projectsFr = [
   ["Clips musicaux", "14 clips officiels pour des artistes marocains"],
   ["Sport", "Football · Basket · Gym & Fitness"],
-  ["Restaurants", "Folie · Lola Taberna · Leopard · Isola · Pomo Dolce · Mazagan"],
-  ["Immobilier", "Visites, intérieurs et drone"],
-  ["Podcasts & direct", "Tournage multi-caméra et diffusion en direct"],
-  ["Photographie", "Food, immobilier, événements et portraits"]
+  ["Restaurants", "Folie · Lola Taberna · Leopard · Isola · Pomo Dolce · Mazagan"]
 ];
 const servicesFr = [
   ["Film","Films immobiliers","Visites, présentations et prises de vue drone qui aident les agents à vendre."],
