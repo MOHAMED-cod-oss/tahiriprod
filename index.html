@@ -295,7 +295,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--gold);outline-offse
 .note{color:var(--mute);margin-top:22px}
 </style>
 <section class="band" id="work"><div class="wrap">
-  <div class="whead"><h2>Recent <span>work</span></h2><p>Music videos, sport and restaurant campaigns.</p></div>
+  <div class="whead"><h2>Recent <span>work</span></h2><p>Music videos, sport, restaurant campaigns and ambiance.</p></div>
   <div class="stack" id="stack"></div>
   <p class="note mono" id="note">More videos and photos coming soon</p>
 </div></section>
@@ -347,6 +347,11 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--gold);outline-offse
 <section class="band panel" id="sport" hidden><div class="wrap">
   <div class="whead"><h2>Sport <span>coverage</span></h2><div class="ph"><p>Football, basketball, gym and fitness: matches, highlights, training and club content. Click a clip to watch it.</p><button class="btn shut" type="button" data-shut="sport">Close ✕</button></div></div>
   <div id="sv"></div>
+</div></section>
+
+<section class="band panel" id="ambiance" hidden><div class="wrap">
+  <div class="whead"><h2>Ambiance <span>&amp; shows</span></h2><div class="ph"><p>Dancers, shows and nights out in restaurants and clubs. Click a clip to watch it.</p><button class="btn shut" type="button" data-shut="ambiance">Close ✕</button></div></div>
+  <div class="mv" id="av"></div>
 </div></section>
 
 <style>
@@ -536,7 +541,8 @@ const sport = [
 const projects = [
   {t:"Music videos", type:"Film", d:"14 official clips for Moroccan artists", yt:"CHa6FmcKpT8", img:"", go:"music"},
   {t:"Sport", type:"Film", d:"Football · Basketball · Gym & Fitness", yt:"OBbWUQD9NLk", img:"", go:"sport"},
-  {t:"Restaurants", type:"Film", d:"Folie · Lola Taberna · Leopard · Isola · Pomo Dolce · Mazagan", yt:"", img:"folieClub", go:"restos"}
+  {t:"Restaurants", type:"Film", d:"Folie · Lola Taberna · Leopard · Isola · Pomo Dolce · Mazagan", yt:"", img:"folieClub", go:"restos"},
+  {t:"Ambiance", type:"Film", d:"Dancers · Shows · Nights out", yt:"", img:"lolaAmb", go:"ambiance"}
 ];
 const clients = ["Folie Bouznika","Lola Taberna","Isola Bouznika","Mazagan Beach Resort","Folie Cabo Negro","Pomo Dolce","Leopard Marrakech","Fame Agency","AS Salé Basketball","Wydad Basketball","MFitness Gym","Arena Fit"];
 const restos = [
@@ -550,7 +556,7 @@ const restos = [
   {n:"Fame Agency", p:"Agency", h:"fame___agency"}
 ];
 /* restaurant videos (Google Drive). dthumb = use Drive's own thumbnail */
-const restoGroups = ["Folie", "Lola Taberna", "Leopard", "Pomo Dolce", "Ambiance"];
+const restoGroups = ["Folie", "Lola Taberna", "Leopard", "Pomo Dolce"];
 const restoVideos = [
   {g:"Folie", a:"Folie Bouznika", t:"Beach club · Bouznika", drive:"1O4QfsPIYb4sTrQAj0Li1lRQK3-iWVPJS", img:"folieClub", vert:true},
   {g:"Folie", a:"Interior design", t:"Folie", id:"nfReLrZolv4", oar:true, vert:true},
@@ -567,8 +573,12 @@ const restoVideos = [
   {g:"Lola Taberna", a:"Food", t:"Lola Taberna · Cabo Negro", id:"IeaW4YzURVI", img:"lolaFood", vert:true},
   {g:"Lola Taberna", a:"Ambiance", t:"Dancer show · Lola Taberna · Cabo Negro", id:"4pKP9M2Vewo", img:"lolaAmb", vert:true},
   {g:"Leopard", a:"Safari night", t:"Leopard · Marrakech", ig:"DRmk6leDNPc", img:"leopard-reel.jpg", vert:true},
-  {g:"Pomo Dolce", a:"Spaghetti", t:"Pomo Dolce", id:"K7J87rzGm0k", oar:true, vert:true},
-  {g:"Ambiance", a:"SO", t:"DJ set · Ambiance", id:"2Njqx3BvgAc", oar:true, vert:true}
+  {g:"Pomo Dolce", a:"Spaghetti", t:"Pomo Dolce", id:"K7J87rzGm0k", oar:true, vert:true}
+];
+/* ambiance: dancers, shows and nights out. id = YouTube, drive = Google Drive, ig = Instagram reel (give it an img) */
+const ambiance = [
+  {a:"Dancer show", t:"Lola Taberna · Cabo Negro", id:"4pKP9M2Vewo", img:"lolaAmb", vert:true},
+  {a:"SO", t:"DJ set", id:"2Njqx3BvgAc", oar:true, vert:true}
 ];
 /* ============================================ */
 const THUMBS = {
@@ -671,7 +681,7 @@ document.getElementById("rs").innerHTML = restos.map(r => `<a href="https://www.
 const openPanel = id => { const el = document.getElementById(id); if (!el) return; el.hidden = false; requestAnimationFrame(() => el.scrollIntoView({behavior: "smooth"})); };
 document.querySelectorAll("[data-shut]").forEach(b => b.addEventListener("click", () => { document.getElementById(b.dataset.shut).hidden = true; document.getElementById("work").scrollIntoView({behavior: "smooth"}); }));
 document.querySelectorAll('a[href="#music"]').forEach(a => a.addEventListener("click", e => { e.preventDefault(); openPanel("music"); }));
-if (["#music", "#restos", "#sport"].includes(location.hash)) openPanel(location.hash.slice(1));
+if (["#music", "#restos", "#sport", "#ambiance"].includes(location.hash)) openPanel(location.hash.slice(1));
 document.getElementById("mv").innerHTML = music.map((m, i) => `<button class="clip" type="button" data-m="${i}">
   <span class="th"><img src="https://i.ytimg.com/vi/${esc(m.id)}/hqdefault.jpg" alt="" loading="lazy" onerror="this.remove()"><span class="no mono">${pad(i + 1)}</span><span class="pl mono"><span class="pi"></span>Play</span></span>
   <b>${esc(m.a)}</b><span class="s">${esc(m.t)}</span></button>`).join("");
@@ -724,6 +734,8 @@ document.getElementById("stack").addEventListener("click", e => { const c = e.ta
 document.getElementById("mv").addEventListener("click", e => { const c = e.target.closest(".clip"); if (!c) return; const m = music[+c.dataset.m]; open({yt: m.id}, m.a + " - " + m.t); });
 document.getElementById("sv").addEventListener("click", e => { const c = e.target.closest(".clip"); if (!c) return; const v = sport[+c.dataset.s]; open(v.ig ? {ig: v.ig} : v.drive ? {drive: v.drive, vert: v.vert} : {yt: v.id, vert: v.vert}, v.a + " - " + v.t); });
 document.getElementById("rv").addEventListener("click", e => { const c = e.target.closest(".clip"); if (!c) return; const v = restoVideos[+c.dataset.s]; open(v.ig ? {ig: v.ig} : v.drive ? {drive: v.drive, vert: v.vert} : {yt: v.id, vert: v.vert}, v.a + " - " + v.t); });
+document.getElementById("av").innerHTML = ambiance.map((v, i) => clipHTML(v, i, i)).join("");
+document.getElementById("av").addEventListener("click", e => { const c = e.target.closest(".clip"); if (!c) return; const v = ambiance[+c.dataset.s]; open(v.ig ? {ig: v.ig} : v.drive ? {drive: v.drive, vert: v.vert} : {yt: v.id, vert: v.vert}, v.a + " - " + v.t); });
 document.getElementById("reel").addEventListener("click", () => open({yt: SHOWREEL, list: PLAYLIST}, "Showreel"));
 document.getElementById("lbx").addEventListener("click", close);
 lb.addEventListener("click", e => { if (e.target === lb) close(); });
@@ -738,10 +750,11 @@ const FR = {
   '.lines div:nth-child(2) span': "Food · Immobilier · Événements · Portraits",
   '.cta .btn.main': "Réserver un tournage", '#reel': '<span class="pi"></span>Voir le showreel',
   '#work h2': 'Projets <span>récents</span>',
-  '#work .whead p': "Clips musicaux, sport et campagnes pour restaurants.",
+  '#work .whead p': "Clips musicaux, sport, campagnes pour restaurants et ambiance.",
   '#note': "D'autres vidéos et photos arrivent bientôt",
   '#music h2': 'Clips <span>musicaux</span>', '#music .ph p': "Clips officiels pour des artistes marocains. Cliquez sur un clip pour le regarder.", '#music .shut': "Fermer ✕",
   '#restos h2': 'Restaurants <span>&amp; lieux</span>', '#restos .ph p': "Les lieux que j'ai filmés et photographiés. Cliquez sur un nom pour voir leur Instagram, ou sur une vidéo pour la regarder.", '#restos .shut': "Fermer ✕",
+  '#ambiance h2': 'Ambiance <span>&amp; shows</span>', '#ambiance .ph p': "Danseuses, shows et soirées dans les restaurants et les clubs. Cliquez sur une vidéo pour la regarder.", '#ambiance .shut': "Fermer ✕",
   '#sport h2': 'Couverture <span>sportive</span>', '#sport .ph p': "Football, basket, gym et fitness : matchs, résumés, entraînements et contenus pour les clubs. Cliquez sur une vidéo pour la regarder.", '#sport .shut': "Fermer ✕",
   '#services h2': 'Ce que je <span>crée</span>', '#kit h2': 'Outils &amp; <span>matériel</span>',
   '#kit .cols>div:nth-child(1) h3': "Logiciels", '#kit .cols>div:nth-child(2) h3': "Matériel caméra",
@@ -764,7 +777,8 @@ for (const sel in FR) { const el = document.querySelector(sel); if (el) EN[sel] 
 const projectsFr = [
   ["Clips musicaux", "14 clips officiels pour des artistes marocains"],
   ["Sport", "Football · Basket · Gym & Fitness"],
-  ["Restaurants", "Folie · Lola Taberna · Leopard · Isola · Pomo Dolce · Mazagan"]
+  ["Restaurants", "Folie · Lola Taberna · Leopard · Isola · Pomo Dolce · Mazagan"],
+  ["Ambiance", "Danseuses · Shows · Soirées"]
 ];
 const servicesFr = [
   ["Film","Films immobiliers","Visites, présentations et prises de vue drone qui aident les agents à vendre."],
@@ -1025,6 +1039,9 @@ document.getElementById("lang").addEventListener("click", () => setLang(LANG ===
   /* restaurants: the vertical YouTube reels, in a tall player so the picture fills the wide frame */
   const rv = typeof restoVideos !== "undefined" ? restoVideos.filter(v => v.id).map(v => v.id) : [];
   bg(frame(2), rv, { next: frame(3), w: 540, h: 960, short: true });
+  /* ambiance: the vertical YouTube clips of dancers and shows */
+  const av = typeof ambiance !== "undefined" ? ambiance.filter(v => v.id).map(v => v.id) : [];
+  bg(frame(3), av, { w: 540, h: 960, short: true });
 })();
 }
 </script>
