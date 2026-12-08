@@ -536,7 +536,7 @@ const sport = [
 const projects = [
   {t:"Music videos", type:"Film", d:"14 official clips for Moroccan artists", yt:"CHa6FmcKpT8", img:"", go:"music"},
   {t:"Sport", type:"Film", d:"Football · Basketball · Gym & Fitness", yt:"OBbWUQD9NLk", img:"", go:"sport"},
-  {t:"Restaurants", type:"Film", d:"Folie · Lola Taberna · Isola · Pomo Dolce · Mazagan", yt:"", img:"", go:"restos"},
+  {t:"Restaurants", type:"Film", d:"Folie · Lola Taberna · Isola · Pomo Dolce · Mazagan", yt:"", img:"folieClub", go:"restos"},
   {t:"Real estate", type:"Film", d:"Property tours, interiors and drone", yt:"", img:""},
   {t:"Podcasts & live", type:"Film", d:"Multi-camera recording and live streaming", yt:"", img:""},
   {t:"Photography", type:"Photo", d:"Food, property, events and portraits", yt:"", img:""}
@@ -604,7 +604,7 @@ const pad = n => String(n).padStart(2, "0");
 const n = projects.length;
 
 document.getElementById("stack").innerHTML = projects.map((p, i) => {
-  const src = p.img ? esc(p.img) : (p.yt ? `https://i.ytimg.com/vi/${esc(p.yt)}/maxresdefault.jpg` : "");
+  const src = p.img ? esc(THUMBS[p.img] || p.img) : (p.yt ? `https://i.ytimg.com/vi/${esc(p.yt)}/maxresdefault.jpg` : "");
   const fb = `if(!this.dataset.f&&this.src.includes('maxres')){this.dataset.f=1;this.src=this.src.replace('maxresdefault','hqdefault')}else{this.remove()}`;
   return `<button class="frame" type="button" data-i="${i}" style="--g:${tints[i % tints.length]}">
     ${src ? `<img src="${src}" alt="" loading="lazy" onerror="${fb}">` : ""}
@@ -890,6 +890,8 @@ document.getElementById("lang").addEventListener("click", () => setLang(LANG ===
       p.played = false;
       p.vid = order[k++ % order.length];
       const d = dur[p.vid];
+      /* short clips (the restaurant reels) start near the beginning, with room for a part before the end */
+      if (o.short) return { videoId: p.vid, startSeconds: d > 0 ? Math.floor(Math.random() * Math.max(1, d - 11)) : 0 };
       return { videoId: p.vid, startSeconds: d > 40 ? Math.floor(Math.min(d * (0.08 + Math.random() * 0.74), d - 25)) : d > 0 ? 2 + Math.floor(Math.random() * 8) : 15 + Math.floor(Math.random() * 45) };
     };
     /* the players start one after the other, so the first part does not share the connection with the others */
@@ -1024,6 +1026,9 @@ document.getElementById("lang").addEventListener("click", () => setLang(LANG ===
   bg(document.querySelector("#top.hero"), mv.concat(sv), { w: 960, h: 540, cls: "hbg", zoom: true, hero: true, n: 4 });
   bg(frame(0), mv, { next: frame(1) });
   bg(frame(1), sv, { next: frame(2) });
+  /* restaurants: the vertical YouTube reels, in a tall player so the picture fills the wide frame */
+  const rv = typeof restoVideos !== "undefined" ? restoVideos.filter(v => v.id).map(v => v.id) : [];
+  bg(frame(2), rv, { next: frame(3), w: 540, h: 960, short: true });
 })();
 }
 </script>
