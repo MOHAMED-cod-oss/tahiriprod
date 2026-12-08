@@ -422,7 +422,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--gold);outline-offse
   </div>
   <div>
     <p>I am a Moroccan videographer, editor and photographer working as Tahiri Prod. I handle projects from start to finish: planning, filming, drone, editing, colour, motion graphics and delivery for social media.</p>
-    <p>I have worked on official music videos for Moroccan artists. I spent over four years filming real estate, created content for restaurants and venues including Folie (Bouznika and Cabo Negro), Lola Taberna, Isola, Pomo Dolce and Mazagan Beach Resort, worked with Fame Agency, and was the club videographer for AS Salé Basketball, covering games, players and fans.</p>
+    <p>I have worked on official music videos for Moroccan artists. I spent over four years filming real estate, created content for restaurants and venues including Folie (Bouznika and Cabo Negro), Lola Taberna, Isola, Pomo Dolce, Leopard Marrakech and Mazagan Beach Resort, worked with Fame Agency, and was the club videographer for AS Salé Basketball, covering games, players and fans.</p>
     <p>I work with my own professional kit, hold a driving licence and I am open to relocating to the UAE, Saudi Arabia or Canada. I speak Arabic (Moroccan Darija), French and English.</p>
     <ul class="steps">
       <li><b>Brief</b><span>We agree on the goal, the format and where the video will live.</span></li>
@@ -536,12 +536,12 @@ const sport = [
 const projects = [
   {t:"Music videos", type:"Film", d:"14 official clips for Moroccan artists", yt:"CHa6FmcKpT8", img:"", go:"music"},
   {t:"Sport", type:"Film", d:"Football · Basketball · Gym & Fitness", yt:"OBbWUQD9NLk", img:"", go:"sport"},
-  {t:"Restaurants", type:"Film", d:"Folie · Lola Taberna · Isola · Pomo Dolce · Mazagan", yt:"", img:"folieClub", go:"restos"},
+  {t:"Restaurants", type:"Film", d:"Folie · Lola Taberna · Leopard · Isola · Pomo Dolce · Mazagan", yt:"", img:"folieClub", go:"restos"},
   {t:"Real estate", type:"Film", d:"Property tours, interiors and drone", yt:"", img:""},
   {t:"Podcasts & live", type:"Film", d:"Multi-camera recording and live streaming", yt:"", img:""},
   {t:"Photography", type:"Photo", d:"Food, property, events and portraits", yt:"", img:""}
 ];
-const clients = ["Folie Bouznika","Lola Taberna","Isola Bouznika","Mazagan Beach Resort","Folie Cabo Negro","Pomo Dolce","Fame Agency","AS Salé Basketball","Wydad Basketball","MFitness Gym","Arena Fit"];
+const clients = ["Folie Bouznika","Lola Taberna","Isola Bouznika","Mazagan Beach Resort","Folie Cabo Negro","Pomo Dolce","Leopard Marrakech","Fame Agency","AS Salé Basketball","Wydad Basketball","MFitness Gym","Arena Fit"];
 const restos = [
   {n:"Folie", p:"Bouznika", h:"folie.bouznika"},
   {n:"Folie", p:"Cabo Negro", h:"folie.cabonegro"},
@@ -549,6 +549,7 @@ const restos = [
   {n:"Isola", p:"Bouznika", h:"isolarestaurantbouznika"},
   {n:"Pomo Dolce", p:"Restaurant", h:"pomodolce"},
   {n:"Mazagan Beach Resort", p:"El Jadida", h:"mazaganbeachresort"},
+  {n:"Leopard", p:"Marrakech", h:"leopard.marrakech"},
   {n:"Fame Agency", p:"Agency", h:"fame___agency"}
 ];
 /* restaurant videos (Google Drive). dthumb = use Drive's own thumbnail */
@@ -750,7 +751,7 @@ const FR = {
   '.stats div:nth-child(1) span': "ans en photo &amp; vidéo", '.stats div:nth-child(2) span': "ans à filmer l'immobilier",
   '.stats div:nth-child(3) span': "ans de motion design", '.stats div:nth-child(4) span': "ans en marketing",
   '#about .wrap>div:nth-child(2) p:nth-of-type(1)': "Je suis vidéaste, monteur et photographe marocain, sous le nom Tahiri Prod. Je gère les projets du début à la fin : préparation, tournage, drone, montage, étalonnage, motion design et livraison pour les réseaux sociaux.",
-  '#about .wrap>div:nth-child(2) p:nth-of-type(2)': "J'ai travaillé sur des clips officiels pour des artistes marocains. J'ai filmé l'immobilier pendant plus de quatre ans, créé du contenu pour des restaurants et des lieux comme Folie (Bouznika et Cabo Negro), Lola Taberna, Isola, Pomo Dolce et Mazagan Beach Resort, collaboré avec Fame Agency, et j'ai été le vidéaste du club AS Salé Basketball : matchs, joueurs et supporters.",
+  '#about .wrap>div:nth-child(2) p:nth-of-type(2)': "J'ai travaillé sur des clips officiels pour des artistes marocains. J'ai filmé l'immobilier pendant plus de quatre ans, créé du contenu pour des restaurants et des lieux comme Folie (Bouznika et Cabo Negro), Lola Taberna, Isola, Pomo Dolce, Leopard Marrakech et Mazagan Beach Resort, collaboré avec Fame Agency, et j'ai été le vidéaste du club AS Salé Basketball : matchs, joueurs et supporters.",
   '#about .wrap>div:nth-child(2) p:nth-of-type(3)': "Je travaille avec mon propre matériel professionnel, j'ai le permis de conduire et je suis ouvert à une installation aux Émirats, en Arabie saoudite ou au Canada. Je parle arabe (darija marocaine), français et anglais.",
   '.steps li:nth-child(1)': "<b>Brief</b><span>On définit l'objectif, le format et où la vidéo sera diffusée.</span>",
   '.steps li:nth-child(2)': "<b>Tournage</b><span>Plan de tournage, ma propre caméra, stabilisateur, drone et lumières.</span>",
@@ -765,7 +766,7 @@ for (const sel in FR) { const el = document.querySelector(sel); if (el) EN[sel] 
 const projectsFr = [
   ["Clips musicaux", "14 clips officiels pour des artistes marocains"],
   ["Sport", "Football · Basket · Gym & Fitness"],
-  ["Restaurants", "Folie · Lola Taberna · Isola · Pomo Dolce · Mazagan"],
+  ["Restaurants", "Folie · Lola Taberna · Leopard · Isola · Pomo Dolce · Mazagan"],
   ["Immobilier", "Visites, intérieurs et drone"],
   ["Podcasts & direct", "Tournage multi-caméra et diffusion en direct"],
   ["Photographie", "Food, immobilier, événements et portraits"]
