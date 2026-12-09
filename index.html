@@ -853,6 +853,9 @@ document.getElementById("lang").addEventListener("click", () => setLang(LANG ===
     document.head.appendChild(s);
   }));
 
+  /* phones: fewer players (each YouTube player takes a lot of memory, and too many make the browser reload the page)
+     and vertical clips in the hero so the picture is not zoomed in */
+  const LITE = matchMedia("(max-width: 820px), (pointer: coarse)").matches;
   const SEG = 3000; /* how long each part stays on screen */
   /* YouTube puts its pause icon in the middle of the player for about 4 s each time a video starts playing,
      so a player only comes on screen once it has been playing hidden for longer than that */
@@ -873,7 +876,7 @@ document.getElementById("lang").addEventListener("click", () => setLang(LANG ===
     const img = card.querySelector(":scope > img");
     if (img) img.after(box); else card.prepend(box);
     /* one player on screen, the others warm up the next parts (YouTube streams each one in high quality, so the cards use fewer) */
-    const ps = Array.from({ length: o.n || 3 }, () => {
+    const ps = Array.from({ length: LITE ? 2 : (o.n || 3) }, () => {
       const w = document.createElement("span");
       w.className = "p";
       w.style.width = PW + "px";
@@ -884,10 +887,10 @@ document.getElementById("lang").addEventListener("click", () => setLang(LANG ===
       return { w, d, pl: null, st: "idle", vid: "", t1: 0 };
     });
     /* the hero uses CSS zoom instead of a scale transform: sharper, and no thin seam line across the video */
-    const useZoom = o.zoom && window.CSS && CSS.supports("zoom", "2");
+    const useZoom = !LITE && o.zoom && window.CSS && CSS.supports("zoom", "2");
     const fit = () => {
       const W = box.offsetWidth, H = box.offsetHeight;
-      const s = Math.max(W / PW, H / PH) * 1.32;
+      const s = Math.max(W / PW, H / PH) * (LITE ? 1.12 : 1.32);
       ps.forEach(p => {
         if (useZoom) {
           p.w.style.transform = "none";
@@ -965,15 +968,17 @@ document.getElementById("lang").addEventListener("click", () => setLang(LANG ===
     };
     const boot = () => {
       ps.forEach(p => {
-        p.pl = new YT.Player(p.d, {
+        const pl = p.pl = new YT.Player(p.d, {
           width: PW, height: PH, host: "https://www.youtube-nocookie.com",
           playerVars: { autoplay: 0, mute: 1, controls: 0, playsinline: 1, rel: 0, iv_load_policy: 3, disablekb: 1, fs: 0, modestbranding: 1, origin: location.origin },
           events: {
             onReady: () => {
+              if (p.pl !== pl) return;
               try { p.pl.mute(); p.pl.getIframe().setAttribute("tabindex", "-1"); } catch (e) {}
               if (visible) load(p); else cue(p);
             },
             onStateChange: e => {
+              if (p.pl !== pl) return;
               const s = e.data;
               /* after a short stall YouTube only flashes its icon briefly, so a player that was already playing needs less time */
               p.t1 = s !== 1 ? 0 : p.played ? now() - WARM + 1500 : now();
@@ -995,7 +1000,7 @@ document.getElementById("lang").addEventListener("click", () => setLang(LANG ===
               setTimeout(next, p.t1 + WARM - now() + 60);
               kick();
             },
-            onError: () => { if ((p.st === "loading" || p.st === "warm") && ++fails < ids.length * 3) load(p); }
+            onError: () => { if (p.pl !== pl) return; if ((p.st === "loading" || p.st === "warm") && ++fails < ids.length * 3) load(p); }
           }
         });
       });
@@ -1003,15 +1008,34 @@ document.getElementById("lang").addEventListener("click", () => setLang(LANG ===
     const inView = () => { const r = card.getBoundingClientRect(); return r.top < innerHeight && r.bottom > 0; };
     /* a film card also counts as out of view once the next card has slid over most of it */
     const covered = () => !!o.next && o.next.getBoundingClientRect().top - card.getBoundingClientRect().top < card.offsetHeight * 0.5;
-    let inter = false;
-    const startUp = () => { if (!started) { started = true; api().then(boot); } };
-    if (!o.hero) gate.then(startUp);
+    let inter = false, gen = 0, gateOpen = false, tdT = 0, stT = 0;
+    const startUp = () => { if (started) return; started = true; const g = ++gen; api().then(() => { if (g === gen && started) boot(); }); };
+    gate.then(() => { gateOpen = true; if (!o.hero && (!LITE || visible)) startUp(); });
+    /* on phones a section that has been out of view for a moment removes its players, to free memory */
+    const teardown = () => {
+      if (!started) return;
+      started = false; gen++; clearTimeout(timer); due = false; cur = null;
+      ps.forEach(p => {
+        try { if (p.pl && p.pl.destroy) p.pl.destroy(); } catch (e) {}
+        p.w.classList.remove("on");
+        p.w.replaceChildren();
+        p.d = document.createElement("div");
+        p.w.appendChild(p.d);
+        Object.assign(p, { pl: null, st: "idle", vid: "", t1: 0, cued: false, played: false });
+      });
+    };
     const setVis = () => {
       const v = inter && !covered();
       if (v === visible) return;
       visible = v;
       if (visible) {
-        if (!started) { if (o.hero) startUp(); return; }
+        clearTimeout(tdT);
+        if (!started) {
+          if (o.hero) startUp();
+          /* on phones a section gets its players only once it stays in view, not while the page scrolls past it */
+          else if (LITE && gateOpen) { clearTimeout(stT); stT = setTimeout(() => { if (visible) startUp(); }, 700); }
+          return;
+        }
         /* the last part stays as a still picture while fresh parts warm up, then the motion carries on */
         due = true;
         ps.forEach(p => {
@@ -1024,10 +1048,12 @@ document.getElementById("lang").addEventListener("click", () => setLang(LANG ===
         clearTimeout(timer);
         due = false;
         ps.forEach(p => call(p, "pauseVideo"));
+        if (LITE) { clearTimeout(stT); clearTimeout(tdT); tdT = setTimeout(() => { if (!visible) teardown(); }, 1200); }
       }
     };
+    /* on phones only the card across the middle of the screen plays */
     new IntersectionObserver(es => { inter = es[0].isIntersecting; setVis(); },
-      o.hero ? { threshold: 0.05 } : { rootMargin: "150% 0px" }).observe(card);
+      o.hero ? { threshold: 0.05 } : { rootMargin: LITE ? "-35% 0px -35% 0px" : "150% 0px" }).observe(card);
     if (o.next) {
       let busy = false;
       addEventListener("scroll", () => {
@@ -1042,14 +1068,19 @@ document.getElementById("lang").addEventListener("click", () => setLang(LANG ===
   const mv = typeof music !== "undefined" ? music.map(m => m.id).filter(Boolean) : [];
   /* sport: only the horizontal YouTube videos, so the picture fills the frame */
   const sv = typeof sport !== "undefined" ? sport.filter(v => v.id && !v.vert).map(v => v.id) : [];
-  bg(document.querySelector("#top.hero"), mv.concat(sv), { w: 960, h: 540, cls: "hbg", zoom: true, hero: true, n: 4 });
-  bg(frame(0), mv, { next: frame(1) });
-  bg(frame(1), sv, { next: frame(2) });
   /* restaurants: the vertical YouTube reels, in a tall player so the picture fills the wide frame */
   const rv = typeof restoVideos !== "undefined" ? restoVideos.filter(v => v.id).map(v => v.id) : [];
-  bg(frame(2), rv, { next: frame(3), w: 540, h: 960, short: true });
   /* ambiance: the vertical YouTube clips of dancers and shows */
   const av = typeof ambiance !== "undefined" ? ambiance.filter(v => v.id).map(v => v.id) : [];
+  const hero = document.querySelector("#top.hero");
+  /* a phone held upright gets vertical clips in the hero: a wide video would have to be zoomed in a lot to fill the tall screen */
+  const tall = typeof sport !== "undefined" ? sport.filter(v => v.id && v.vert).map(v => v.id) : [];
+  const vv = tall.concat(av, rv);
+  if (LITE && innerHeight > innerWidth && vv.length) bg(hero, vv, { w: 540, h: 960, cls: "hbg", hero: true, short: true });
+  else bg(hero, mv.concat(sv), { w: 960, h: 540, cls: "hbg", zoom: true, hero: true, n: 4 });
+  bg(frame(0), mv, { next: frame(1) });
+  bg(frame(1), sv, { next: frame(2) });
+  bg(frame(2), rv, { next: frame(3), w: 540, h: 960, short: true });
   bg(frame(3), av, { w: 540, h: 960, short: true });
 })();
 }
