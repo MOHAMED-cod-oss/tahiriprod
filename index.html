@@ -7,6 +7,9 @@
 <meta name="description" content="Mohamed Tahir (Tahiri Prod): videographer, video editor and photographer. Real estate, restaurants, sport, podcasts and events. Based in Morocco, open to relocation.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://www.youtube.com">
+<link rel="preconnect" href="https://www.youtube-nocookie.com">
+<link rel="preconnect" href="https://i.ytimg.com">
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600&family=Space+Mono:wght@400;700&family=Michroma&family=Unbounded:wght@700&display=swap" rel="stylesheet">
 <style>
 /* VOICE occasion: a filmmaker's showreel site, cinematic and warm
@@ -839,6 +842,7 @@ document.getElementById("lang").addEventListener("click", () => setLang(LANG ===
     ".hero{isolation:isolate}.hero .hbg{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none}" +
     ".hero .hbg .p{position:absolute;left:50%;top:50%;opacity:0;transition:opacity .6s ease;filter:brightness(.8) saturate(1.05)}" +
     ".hero .hbg .p.on{opacity:1}.hero .hbg iframe{width:100%;height:100%;border:0;display:block}" +
+    ".hero .hbg>img{filter:brightness(.8) saturate(1.05)}" +
     ".hero .hbg::after{content:'';position:absolute;inset:0;background:radial-gradient(80% 75% at 50% 45%,transparent 0%,rgba(5,5,5,.45) 100%),linear-gradient(180deg,rgba(5,5,5,.35) 0%,rgba(5,5,5,.12) 40%,rgba(5,5,5,.85) 100%)}" +
     ".hero .tag,.hero .lines{text-shadow:0 1px 10px rgba(0,0,0,.85)}" +
     /* phones: a lighter blur on the cards, which looked like a low-quality picture on a small screen */
@@ -863,6 +867,8 @@ document.getElementById("lang").addEventListener("click", () => setLang(LANG ===
   /* YouTube puts its pause icon in the middle of the player for about 4 s each time a video starts playing,
      so a player only comes on screen once it has been playing hidden for longer than that */
   const WARM = LITE ? 6000 : 4800;
+  /* the first part comes on screen as soon as YouTube's icon is gone; later parts warm up longer on phones for HD */
+  const WARM1 = 4800;
   const now = () => performance.now();
   const dur = {};
   /* the film cards set up their players once the hero has its first part on screen (or is out of view), so the hero
@@ -910,6 +916,24 @@ document.getElementById("lang").addEventListener("click", () => setLang(LANG ===
     addEventListener("resize", fit);
 
     const order = ids.slice().sort(() => Math.random() - 0.5);
+    /* the hero shows the cover picture of its first video at once, slowly zooming, until the video itself is ready */
+    let poster = null;
+    if (o.hero) {
+      poster = document.createElement("img");
+      poster.alt = "";
+      poster.decoding = "async";
+      try { poster.fetchPriority = "high"; } catch (e) {}
+      const tries = o.short ? ["oardefault", "hqdefault"] : ["maxresdefault", "hq720", "hqdefault"];
+      let ti = 0;
+      const setSrc = () => { poster.src = "https://i.ytimg.com/vi/" + order[0] + "/" + tries[ti] + ".jpg"; };
+      poster.onerror = () => { if (++ti < tries.length) setSrc(); else poster.remove(); };
+      poster.onload = () => {
+        if (poster.naturalWidth <= 120 && ++ti < tries.length) { setSrc(); return; } /* YouTube's grey stand-in */
+        requestAnimationFrame(() => poster.classList.add("on"));
+      };
+      box.prepend(poster);
+      setSrc();
+    }
     let k = 0, cur = null, timer = 0, visible = false, started = false, fails = 0, due = false;
     const call = (p, f) => { try { p.pl[f](); } catch (e) {} };
     /* a random part of the next video, with room left before its end */
@@ -944,7 +968,8 @@ document.getElementById("lang").addEventListener("click", () => setLang(LANG ===
     };
     /* a card prepares its players early without playing them (cheap), so its parts are ready soon after it comes near */
     const cue = p => { p.st = "cued"; try { p.pl.cueVideoById(pick(p)); } catch (e) {} };
-    const warm = p => p.st === "warm" && p.t1 > 0 && now() - p.t1 >= WARM;
+    const wt = () => cur ? WARM : WARM1;
+    const warm = p => p.st === "warm" && p.t1 > 0 && now() - p.t1 >= wt();
     const left = p => { try { return p.pl.getDuration() - p.pl.getCurrentTime(); } catch (e) { return 99; } };
     const arm = () => {
       clearTimeout(timer);
@@ -957,6 +982,7 @@ document.getElementById("lang").addEventListener("click", () => setLang(LANG ===
       p.st = "on";
       p.w.classList.add("on");
       if (o.hero) openGate();
+      if (poster) poster.style.animationPlayState = "paused"; /* hidden under the video now */
       if (old) {
         old.st = "idle";
         old.w.classList.remove("on");
@@ -1003,7 +1029,7 @@ document.getElementById("lang").addEventListener("click", () => setLang(LANG ===
               if (!visible) { call(p, "pauseVideo"); return; }
               if (left(p) < (WARM + SEG) / 1000 + 2) { load(p); return; } /* too near the end of a short video */
               p.st = "warm"; /* it plays hidden until YouTube's icon is gone, then waits for its turn */
-              setTimeout(next, p.t1 + WARM - now() + 60);
+              setTimeout(next, p.t1 + wt() - now() + 60);
               kick();
             },
             onError: () => { if (p.pl !== pl) return; if ((p.st === "loading" || p.st === "warm") && ++fails < ids.length * 3) load(p); }
