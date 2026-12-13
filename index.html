@@ -999,7 +999,12 @@ document.getElementById("lang").addEventListener("click", () => setLang(LANG ===
       if (p) show(p);
     };
     const boot = () => {
-      ps.forEach(p => {
+      const g = gen;
+      let rest = false;
+      /* the first player loads alone so it gets the whole connection (four at once took about 5 s each);
+         the others follow once it is ready, or after a few seconds if it is slow, and reuse what it downloaded */
+      const more = () => { if (rest || g !== gen || !started) return; rest = true; ps.forEach(q => { if (!q.pl) make(q); }); };
+      const make = p => {
         const pl = p.pl = new YT.Player(p.d, {
           width: PW, height: PH, host: "https://www.youtube-nocookie.com",
           playerVars: { autoplay: 0, mute: 1, controls: 0, playsinline: 1, rel: 0, iv_load_policy: 3, disablekb: 1, fs: 0, modestbranding: 1, origin: location.origin },
@@ -1008,6 +1013,7 @@ document.getElementById("lang").addEventListener("click", () => setLang(LANG ===
               if (p.pl !== pl) return;
               try { p.pl.mute(); p.pl.getIframe().setAttribute("tabindex", "-1"); } catch (e) {}
               if (visible) load(p); else cue(p);
+              more();
             },
             onStateChange: e => {
               if (p.pl !== pl) return;
@@ -1035,7 +1041,9 @@ document.getElementById("lang").addEventListener("click", () => setLang(LANG ===
             onError: () => { if (p.pl !== pl) return; if ((p.st === "loading" || p.st === "warm") && ++fails < ids.length * 3) load(p); }
           }
         });
-      });
+      };
+      make(ps[0]);
+      setTimeout(more, 4000);
     };
     const inView = () => { const r = card.getBoundingClientRect(); return r.top < innerHeight && r.bottom > 0; };
     /* a film card also counts as out of view once the next card has slid over most of it */
