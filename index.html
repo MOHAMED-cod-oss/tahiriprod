@@ -563,6 +563,7 @@ const sportClients = {
 };
 const sport = [
   {g:"Football", a:"Derby Casablanca", t:"RCA vs WAC", id:"OBbWUQD9NLk"},
+  {g:"Football", a:"New Kits", t:"Association Sportive de Salé", img:"as-sale-kits.jpg", full:"as-sale-kits-full.jpg"},
   {g:"Football", a:"AS Salé School", t:"Association Sportive de Salé · École", id:"UlleCJmKMbg"},
   {g:"Basketball", a:"AS Salé vs MAS Fès", t:"The Final · AS Salé Basketball", id:"vvohJ3i1Dd4", img:"mas-fes-final-z.jpg"},
   {g:"Basketball", a:"AS Salé vs MAS Fès", t:"Playoffs · AS Salé Basketball", drive:"1wUpw1knOVWA_CfbuONitMQEtp3qwMP6l", img:"assMas", vert:true},
@@ -801,7 +802,7 @@ const open = (p, name) => {
 const close = () => { lb.classList.remove("on"); box.innerHTML = ""; };
 document.getElementById("stack").addEventListener("click", e => { const c = e.target.closest(".frame"); if (!c) return; const p = projects[+c.dataset.i]; if (p.go) { openPanel(p.go); return; } open(p, p.t); });
 document.getElementById("mv").addEventListener("click", e => { const c = e.target.closest(".clip"); if (!c) return; const m = music[+c.dataset.m]; open({yt: m.id}, m.a + " - " + m.t); });
-document.getElementById("sv").addEventListener("click", e => { const c = e.target.closest(".clip"); if (!c) return; const v = sport[+c.dataset.s]; open(v.ig ? {ig: v.ig} : v.drive ? {drive: v.drive, vert: v.vert} : {yt: v.id, vert: v.vert}, v.a + " - " + v.t); });
+document.getElementById("sv").addEventListener("click", e => { const c = e.target.closest(".clip"); if (!c) return; const v = sport[+c.dataset.s]; open(v.full ? {img: v.full} : v.ig ? {ig: v.ig} : v.drive ? {drive: v.drive, vert: v.vert} : {yt: v.id, vert: v.vert}, v.a + " - " + v.t); });
 document.getElementById("rv").addEventListener("click", e => { const c = e.target.closest(".clip"); if (!c) return; const v = restoVideos[+c.dataset.s]; open(v.ig ? {ig: v.ig} : v.drive ? {drive: v.drive, vert: v.vert} : {yt: v.id, vert: v.vert}, v.a + " - " + v.t); });
 document.getElementById("av").innerHTML = ambiance.map((v, i) => clipHTML(v, i, i)).join("");
 document.getElementById("av").addEventListener("click", e => { const c = e.target.closest(".clip"); if (!c) return; const v = ambiance[+c.dataset.s]; open(v.ig ? {ig: v.ig} : v.drive ? {drive: v.drive, vert: v.vert} : {yt: v.id, vert: v.vert}, v.a + " - " + v.t); });
