@@ -595,7 +595,8 @@ const cinema = [
 if (cinema.length) projects.push({t:"Cinematic Reels", type:"Film", d:cinema.length + " cinematic clip" + (cinema.length > 1 ? "s" : ""), yt:"", img:cinema[0].img, go:"cinema"});
 /* color grading before/after: {a:"Title", t:"Subtitle", before:"grade/x-before.jpg", after:"grade/x-after.jpg"}; for video add video:true and img:"poster.jpg". The card shows once this has an item. */
 const grade = [
-  {a:"FX3 – FX6", t:"Raw to Final · Color grading", id:"lGqgyKWp4W0"}
+  {a:"FX3 – FX6", t:"Raw to Final · Color grading", id:"lGqgyKWp4W0"},
+  {a:"Music Video Grade", t:"Clip · Before / After", id:"SqHKcDXxjY4"}
 ];
 if (grade.length) projects.push({t:"Color Grading", type:"Film", d:"Before / After · " + grade.length + " grade" + (grade.length > 1 ? "s" : ""), yt:"", img:grade[0].img || grade[0].after || (grade[0].id ? "https://i.ytimg.com/vi/" + grade[0].id + "/maxresdefault.jpg" : ""), go:"grade"});
 const clients = ["Folie Bouznika","Lola Taberna","Isola Bouznika","Mazagan Beach Resort","Folie Cabo Negro","Pomo Dolce","Leopard Marrakech","Fame Agency","AS Salé Basketball","Wydad Basketball","MFitness Gym","Arena Fit"];
