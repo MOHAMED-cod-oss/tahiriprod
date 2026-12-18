@@ -564,7 +564,9 @@ const projects = [
 /* cinematic reels: add YouTube clips here, e.g. {a:"Title", t:"Subtitle", id:"VIDEO_ID"} (vert:true for vertical). The card shows on the site once this has a clip. */
 const cinema = [
   {a:"The Last Voyage", t:"Cinematic", mp4:"cinema/the-last-voyage.mp4", img:"cinema/the-last-voyage.jpg"},
-  {a:"Desert Drive", t:"Cinematic", mp4:"cinema/desert-drive.mp4", img:"cinema/desert-drive.jpg"}
+  {a:"Desert Drive", t:"Cinematic", mp4:"cinema/desert-drive.mp4", img:"cinema/desert-drive.jpg"},
+  {a:"Rust & Silence", t:"Cinematic", id:"HsWt5SmfKVM"},
+  {a:"Derby Casablanca", t:"RCA vs WAC · Cinematic", id:"OBbWUQD9NLk"}
 ];
 if (cinema.length) projects.push({t:"Cinematic Reels", type:"Film", d:cinema.length + " cinematic clip" + (cinema.length > 1 ? "s" : ""), yt:"", img:cinema[0].img, go:"cinema"});
 const clients = ["Folie Bouznika","Lola Taberna","Isola Bouznika","Mazagan Beach Resort","Folie Cabo Negro","Pomo Dolce","Leopard Marrakech","Fame Agency","AS Salé Basketball","Wydad Basketball","MFitness Gym","Arena Fit"];
