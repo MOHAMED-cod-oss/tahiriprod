@@ -93,7 +93,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--gold);outline-offse
 .hero .cta .btn:not(.main):hover{border-color:#fff}
 .hero .marq{border-color:#ffffff1f}
 .hero .marq span{color:#fff}
-.hero>*:not(.hbg):not(.hshade):not(.hc):not(.hf):not(.hdots):not(.hvid):not(.hwash):not(.hwd){position:relative;z-index:1}
+.hero>*:not(.hbg):not(.hshade):not(.hc):not(.hf):not(.hdots):not(.hvid){position:relative;z-index:1}
 .hbg{position:absolute;inset:0;z-index:0}
 .hbg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.6s ease}
 .hbg img.on{opacity:1;animation:kb 12s ease-in-out infinite alternate}
@@ -267,19 +267,6 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--gold);outline-offse
   <div class="cta"><a class="btn main" href="#contact">Book a shoot</a><button class="btn" id="reel" type="button"><span class="pi"></span>Watch showreel</button></div>
   <a class="hsc" href="#work" aria-label="Scroll to recent work">Scroll<i></i></a>
 </header>
-
-<style>
-/* crossing tapes between the hero and the work section */
-.tape{position:relative;z-index:6;height:clamp(150px,15vw,230px);margin-top:calc(-1 * clamp(36px,4.5vw,64px));margin-bottom:calc(-1 * clamp(10px,2vw,30px));pointer-events:none;overflow-x:clip}
-.tape .tp{position:absolute;left:-12%;width:124%;top:50%;height:clamp(40px,4.4vw,58px);display:flex;align-items:center;overflow:hidden;white-space:nowrap;box-shadow:0 10px 34px #000a}
-.tape .tp.a{background:var(--gold);color:#fff;transform:translateY(-50%) rotate(-2.4deg) skewX(var(--sk,0deg))}
-.tape .tp.b{background:#f2f2f2;color:#0b0b0b;transform:translateY(-50%) rotate(2deg) skewX(calc(var(--sk,0deg) * -1))}
-.tape .tk{flex:none;display:inline-flex;align-items:center;gap:26px;padding-right:26px;animation:mq 34s linear infinite;will-change:transform}
-.tape .tp.b .tk{animation-direction:reverse;animation-duration:40s}
-.tape .tk span{flex:none;font:700 clamp(18px,2vw,26px)/1 Oswald,Impact,sans-serif;letter-spacing:.07em;text-transform:uppercase;display:inline-flex;align-items:center;gap:26px}
-.tape .tk span::after{content:"";width:.55em;height:.55em;background:currentColor;transform:rotate(45deg);flex:none;opacity:.9}
-</style>
-<div class="tape" aria-hidden="true"><div class="tp a"><div class="tk" id="tkA"></div></div><div class="tp b"><div class="tk" id="tkB"></div></div></div>
 
 <style>
 .whead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:16px;margin-bottom:32px}
@@ -711,37 +698,10 @@ document.getElementById("soft").innerHTML = li(soft);
 document.getElementById("gear").innerHTML = li(gear);
 
 document.getElementById("rs").innerHTML = restos.map(r => `<a href="https://www.instagram.com/${esc(r.h)}/" target="_blank" rel="noopener"><b>${esc(r.n)}</b><span class="pl">${esc(r.p)}</span><span class="ig mono">@${esc(r.h)} ↗</span></a>`).join("");
-/* colour curtain: coloured bars sweep across from the right, the panel changes behind them, then they leave to the left */
-const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
-{
-  const st = document.createElement("style");
-  st.textContent = ".sw{position:fixed;inset:0;z-index:90;pointer-events:none;display:flex;overflow:hidden}.sw i{flex:1;transform:translateX(101%);will-change:transform}";
-  document.head.appendChild(st);
-}
-let sweeping = false;
-const sweep = fn => {
-  if (REDUCED || sweeping || !document.body.animate) { fn(); return; }
-  sweeping = true;
-  const cols = ["#3d050b", "#6f0914", "#a30f1d", "#e3162b", "#0b0b0b"];
-  const box = document.createElement("div");
-  box.className = "sw";
-  const bars = cols.map(c => { const i = document.createElement("i"); i.style.background = c; box.appendChild(i); return i; });
-  document.body.appendChild(box);
-  const D = 420, G = 55, E = "cubic-bezier(.7,0,.25,1)";
-  const cover = bars.map((b, k) => b.animate([{ transform: "translateX(101%)" }, { transform: "translateX(0)" }], { duration: D, delay: (bars.length - 1 - k) * G, easing: E, fill: "forwards" }).finished);
-  Promise.all(cover).then(() => {
-    fn();
-    requestAnimationFrame(() => {
-      const out = bars.map((b, k) => b.animate([{ transform: "translateX(0)" }, { transform: "translateX(-101%)" }], { duration: D, delay: (bars.length - 1 - k) * G, easing: E, fill: "forwards" }).finished);
-      Promise.all(out).then(() => { box.remove(); sweeping = false; });
-    });
-  }).catch(() => { box.remove(); sweeping = false; fn(); });
-};
-const openPanelNow = id => { const el = document.getElementById(id); if (!el) return; el.hidden = false; requestAnimationFrame(() => el.scrollIntoView({behavior: "smooth"})); };
-const openPanel = id => sweep(() => { const el = document.getElementById(id); if (!el) return; el.hidden = false; el.scrollIntoView({behavior: "instant"}); });
-document.querySelectorAll("[data-shut]").forEach(b => b.addEventListener("click", () => sweep(() => { document.getElementById(b.dataset.shut).hidden = true; document.getElementById("work").scrollIntoView({behavior: REDUCED ? "smooth" : "instant"}); })));
+const openPanel = id => { const el = document.getElementById(id); if (!el) return; el.hidden = false; requestAnimationFrame(() => el.scrollIntoView({behavior: "smooth"})); };
+document.querySelectorAll("[data-shut]").forEach(b => b.addEventListener("click", () => { document.getElementById(b.dataset.shut).hidden = true; document.getElementById("work").scrollIntoView({behavior: "smooth"}); }));
 document.querySelectorAll('a[href="#music"]').forEach(a => a.addEventListener("click", e => { e.preventDefault(); openPanel("music"); }));
-if (["#music", "#restos", "#sport", "#ambiance"].includes(location.hash)) openPanelNow(location.hash.slice(1));
+if (["#music", "#restos", "#sport", "#ambiance"].includes(location.hash)) openPanel(location.hash.slice(1));
 document.getElementById("mv").innerHTML = music.map((m, i) => `<button class="clip" type="button" data-m="${i}">
   <span class="th"><img src="https://i.ytimg.com/vi/${esc(m.id)}/hqdefault.jpg" alt="" loading="lazy" onerror="this.remove()"><span class="no mono">${pad(i + 1)}</span><span class="pl mono"><span class="pi"></span>Play</span></span>
   <b>${esc(m.a)}</b><span class="s">${esc(m.t)}</span></button>`).join("");
@@ -877,81 +837,6 @@ const setLang = L => {
 };
 document.getElementById("lang").addEventListener("click", () => setLang(LANG === "en" ? "fr" : "en"));
 { let saved = null; try { saved = localStorage.getItem("lang"); } catch (e) {} if (saved === "fr") setLang("fr"); }
-/* hero: a giant word behind the logo that breaks into slices and swaps, with a colour wash that rises from the bottom */
-(() => {
-  const hero = document.querySelector("#top.hero");
-  if (!hero || REDUCED || !hero.animate) return;
-  const WORDS = ["Film", "Music", "Sport", "Food", "Events", "Photo"];
-  const COLORS = ["#c1121f", "#6f0914", "#d9480f", "#a4133c", "#55060f", "#e3162b"];
-  const SL = 5;
-  const st = document.createElement("style");
-  st.textContent = ".hero{isolation:isolate}" +
-    ".hero .hwash{position:absolute;inset:0;z-index:1;pointer-events:none;mix-blend-mode:multiply;opacity:.62}.hero .hwash i{position:absolute;inset:0}" +
-    ".hero .hwd{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden}" +
-    ".hero .hw{position:absolute;inset:0;display:grid;place-items:center;opacity:.17}" +
-    ".hero .hw span{grid-area:1/1;font:700 min(31vw,46vh)/1 Oswald,Impact,sans-serif;text-transform:uppercase;letter-spacing:-.01em;white-space:nowrap;color:#fff}" +
-    ".hero .hw .sz{visibility:hidden}";
-  document.head.appendChild(st);
-  const wash = document.createElement("div"); wash.className = "hwash";
-  const box = document.createElement("div"); box.className = "hwd"; box.setAttribute("aria-hidden", "true");
-  hero.insertBefore(box, hero.firstChild);
-  hero.insertBefore(wash, hero.firstChild);
-  let n = -1, cur = null;
-  const makeWord = text => {
-    const w = document.createElement("div"); w.className = "hw";
-    const z = document.createElement("span"); z.className = "sz"; z.textContent = text; w.appendChild(z);
-    const parts = [];
-    for (let i = 0; i < SL; i++) {
-      const sp = document.createElement("span"); sp.textContent = text;
-      sp.style.clipPath = "inset(" + Math.max(0, i * 100 / SL - 0.4) + "% 0 " + Math.max(0, 100 - (i + 1) * 100 / SL - 0.4) + "% 0)";
-      w.appendChild(sp); parts.push(sp);
-    }
-    return { w, parts };
-  };
-  const step = () => {
-    n = (n + 1) % WORDS.length;
-    /* colour wash rises from the bottom */
-    const l = document.createElement("i"); l.style.background = COLORS[n]; wash.appendChild(l);
-    if (wash.children.length === 1) l.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 1200, fill: "forwards" });
-    else l.animate([{ clipPath: "inset(100% 0 0 0)" }, { clipPath: "inset(0% 0 0 0)" }], { duration: 900, easing: "cubic-bezier(.7,0,.2,1)", fill: "forwards" }).finished.then(() => { while (wash.children.length > 1) wash.removeChild(wash.firstChild); }).catch(() => {});
-    /* old word: its slices fly out sideways, one after the other */
-    const old = cur;
-    if (old) {
-      const outs = old.parts.map((p, i) => p.animate([{ transform: "translateX(0)", opacity: 1, filter: "blur(0px)" }, { transform: "translateX(" + (i % 2 ? 24 : -24) + "vw)", opacity: 0, filter: "blur(8px)" }], { duration: 600, delay: i * 45, easing: "cubic-bezier(.6,0,.8,.3)", fill: "forwards" }).finished);
-      Promise.all(outs).then(() => old.w.remove()).catch(() => old.w.remove());
-    }
-    /* new word: slices slide in from the opposite sides */
-    cur = makeWord(WORDS[n]);
-    box.appendChild(cur.w);
-    cur.parts.forEach((p, i) => p.animate([{ transform: "translateX(" + (i % 2 ? -24 : 24) + "vw)", opacity: 0, filter: "blur(8px)" }, { transform: "translateX(0)", opacity: 1, filter: "blur(0px)" }], { duration: 700, delay: (old ? 350 : 0) + i * 45, easing: "cubic-bezier(.2,.7,.1,1)", fill: "both" }));
-  };
-  let seen = true;
-  if ("IntersectionObserver" in window) new IntersectionObserver(es => { seen = es[0].isIntersecting; }, { threshold: 0.05 }).observe(hero);
-  /* start once the opening animation is done */
-  setTimeout(() => { step(); setInterval(() => { if (seen && !document.hidden) step(); }, 3600); }, 3000);
-})();
-/* the tapes: text, and a small tilt that follows how fast the page is scrolled */
-(() => {
-  const unit = ["Tahiri Prod", "Film", "Photo", "Music videos", "Sport", "Restaurants"];
-  const fill = (id, rev) => {
-    const el = document.getElementById(id); if (!el) return;
-    const list = rev ? unit.slice().reverse() : unit;
-    let h = ""; for (let r = 0; r < 8; r++) list.forEach(t => { h += "<span>" + t + "</span>"; });
-    el.innerHTML = h;
-  };
-  fill("tkA", false); fill("tkB", true);
-  const tape = document.querySelector(".tape");
-  if (!tape || REDUCED) return;
-  let last = scrollY, sk = 0, raf = 0;
-  const tick = () => {
-    const y = scrollY, v = y - last; last = y;
-    sk += (Math.max(-9, Math.min(9, v * 0.35)) - sk) * 0.2;
-    tape.style.setProperty("--sk", sk.toFixed(2) + "deg");
-    if (Math.abs(sk) > 0.05 || Math.abs(v) > 0.5) raf = requestAnimationFrame(tick);
-    else { raf = 0; tape.style.setProperty("--sk", "0deg"); }
-  };
-  addEventListener("scroll", () => { if (!raf) raf = requestAnimationFrame(tick); }, { passive: true });
-})();
 /* hero intro: a local video plays first (so there is never a black screen while YouTube loads), then it fades out
    and the YouTube parts carry on as before. Computers only: phones keep the YouTube parts until vertical clips are added */
 (() => {
