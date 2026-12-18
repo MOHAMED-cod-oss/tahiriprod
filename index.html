@@ -530,6 +530,9 @@ const music = [
 const sportGroups = ["Football", "Basketball", "Gym & Fitness"];
 /* clubs and gyms shown in a group, with their Instagram */
 const sportClients = {
+  "Football": [
+    {n:"Association Sportive de Salé", p:"Salé", h:""}
+  ],
   "Basketball": [
     {n:"AS Salé Basketball", p:"Salé", h:"as.salebasket"},
     {n:"Wydad Basketball", p:"Casablanca", h:"wacbasketball"}
@@ -541,6 +544,7 @@ const sportClients = {
 };
 const sport = [
   {g:"Football", a:"Derby Casablanca", t:"RCA vs WAC", id:"OBbWUQD9NLk"},
+  {g:"Football", a:"AS Salé School", t:"Association Sportive de Salé · École", id:"UlleCJmKMbg"},
   {g:"Basketball", a:"AS Salé vs MAS Fès", t:"The Final · AS Salé Basketball", id:"vvohJ3i1Dd4", img:"mas-fes-final-z.jpg"},
   {g:"Basketball", a:"AS Salé vs MAS Fès", t:"Playoffs · AS Salé Basketball", drive:"1wUpw1knOVWA_CfbuONitMQEtp3qwMP6l", img:"assMas", vert:true},
   {g:"Basketball", a:"AS Salé vs Majd Tanger", t:"Game day · AS Salé Basketball", drive:"1IZNdhkB7-z9UkXdbF54UZH6k1ZfRMb4l", img:"majd-tanja-z.jpg"},
@@ -552,7 +556,6 @@ const sport = [
   {g:"Basketball", a:"AS Salé vs Lixus Larache", t:"Match day · AS Salé Basketball", drive:"1hyvkEH3ReSwFYpwQu5G0E0PIxqBwyTtI", img:"lixus-larache-z.jpg"},
   {g:"Basketball", a:"AS Salé vs KACM", t:"Match day · Salé", drive:"1fS3sMOOuOhvxB00RC8TSfLcm8VsO5Ahe", dthumb:true, img:"kacm-previous-game-w.jpg"},
   {g:"Basketball", a:"Join the Champions", t:"AS Salé 2024 Year Pass", drive:"19ehVpKv-RW2vewaGU8xvg9sr8BEiJvB9", img:"join-the-champions.jpg", ps:"Join the Champions", pk:"Year Pass 2024"},
-  {g:"Basketball", a:"AS Salé School", t:"Association Sportive de Salé · École", id:"UlleCJmKMbg"},
   {g:"Basketball", a:"Wydad Basketball", t:"The shot vs the result", ig:"DHKCuHCtn_z", img:"wac1"},
   {g:"Basketball", a:"Wydad Basketball", t:"Game day atmosphere", ig:"DCR56Bct2yF", img:"wac2"}
 ];
@@ -733,7 +736,7 @@ document.getElementById("sv").innerHTML = sportGroups.map(g => {
   const list = sport.map((v, i) => [v, i]).filter(([v]) => v.g === g);
   const cl = sportClients[g] || [];
   return `<div class="sg"><h3>${esc(g)} <span class="mono" data-n="${list.length}">${list.length ? pad(list.length) + (list.length > 1 ? " videos" : " video") : ""}</span></h3>${cl.length
-    ? `<div class="rs">${cl.map(c => `<a href="https://www.instagram.com/${esc(c.h)}/" target="_blank" rel="noopener"><b>${esc(c.n)}</b><span class="pl">${esc(c.p)}</span><span class="ig mono">@${esc(c.h)} ↗</span></a>`).join("")}</div>` : ""}${list.length
+    ? `<div class="rs">${cl.map(c => `<a${c.h ? ` href="https://www.instagram.com/${esc(c.h)}/" target="_blank" rel="noopener"` : ""}><b>${esc(c.n)}</b><span class="pl">${esc(c.p)}</span>${c.h ? `<span class="ig mono">@${esc(c.h)} ↗</span>` : ""}</a>`).join("")}</div>` : ""}${list.length
     ? `<div class="mv">${list.map(([v, i], k) => `<button class="clip" type="button" data-s="${i}">
   <span class="th">${thumb(v) ? `<img src="${thumb(v)}" alt="" loading="lazy" onerror="this.remove()">` : v.ps ? `<span class="ps"><i class="mono">${esc(v.pk || "")}</i>${esc(v.ps)}</span>` : ""}<span class="no mono">${pad(k + 1)}</span><span class="pl mono"><span class="pi"></span>Play</span></span>
   <b>${esc(v.a)}</b><span class="s">${esc(v.t)}</span></button>`).join("")}</div>`
