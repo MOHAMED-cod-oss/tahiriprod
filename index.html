@@ -93,7 +93,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--gold);outline-offse
 .hero .cta .btn:not(.main):hover{border-color:#fff}
 .hero .marq{border-color:#ffffff1f}
 .hero .marq span{color:#fff}
-.hero>*:not(.hbg):not(.hshade):not(.hc):not(.hf):not(.hdots){position:relative;z-index:1}
+.hero>*:not(.hbg):not(.hshade):not(.hc):not(.hf):not(.hdots):not(.hvid){position:relative;z-index:1}
 .hbg{position:absolute;inset:0;z-index:0}
 .hbg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.6s ease}
 .hbg img.on{opacity:1;animation:kb 12s ease-in-out infinite alternate}
@@ -829,6 +829,43 @@ const setLang = L => {
 };
 document.getElementById("lang").addEventListener("click", () => setLang(LANG === "en" ? "fr" : "en"));
 { let saved = null; try { saved = localStorage.getItem("lang"); } catch (e) {} if (saved === "fr") setLang("fr"); }
+/* hero intro: a local video plays first (so there is never a black screen while YouTube loads), then it fades out
+   and the YouTube parts carry on as before. Computers only: phones keep the YouTube parts until vertical clips are added */
+(() => {
+  const hero = document.querySelector("#top.hero");
+  if (!hero) return;
+  if (matchMedia("(max-width: 820px), (pointer: coarse)").matches) return;
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  if (navigator.connection && navigator.connection.saveData) return;
+  const st = document.createElement("style");
+  st.textContent = ".hero{isolation:isolate}.hero .hvid{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none;background:#050505;transition:opacity 1.2s ease}" +
+    ".hero .hvid.out{opacity:0}" +
+    ".hero .hvid video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(.8) saturate(1.05)}" +
+    ".hero .hvid::after{content:'';position:absolute;inset:0;background:radial-gradient(80% 75% at 50% 45%,transparent 0%,rgba(5,5,5,.45) 100%),linear-gradient(180deg,rgba(5,5,5,.35) 0%,rgba(5,5,5,.12) 40%,rgba(5,5,5,.85) 100%)}";
+  document.head.appendChild(st);
+  const box = document.createElement("div");
+  box.className = "hvid";
+  const v = document.createElement("video");
+  v.muted = true; v.defaultMuted = true; v.loop = false; v.autoplay = true; v.playsInline = true;
+  v.setAttribute("muted", ""); v.setAttribute("playsinline", ""); v.preload = "auto";
+  v.poster = "hero-poster.jpg"; v.src = "hero.mp4";
+  v.setAttribute("aria-hidden", "true");
+  box.appendChild(v);
+  hero.appendChild(box);
+  let done = false;
+  const finish = () => {
+    if (done) return;
+    done = true;
+    box.classList.add("out");
+    setTimeout(() => box.remove(), 1400);
+  };
+  v.addEventListener("ended", finish);
+  v.addEventListener("error", () => { box.remove(); done = true; });
+  const play = () => { if (done) return; const r = v.play(); if (r && r.catch) r.catch(finish); };
+  play();
+  /* pause while the hero is off screen, resume when it comes back */
+  if ("IntersectionObserver" in window) new IntersectionObserver(es => { if (done) return; es[0].isIntersecting ? play() : v.pause(); }, { threshold: 0.02 }).observe(hero);
+})();
 /* moving backgrounds made of short parts of the clips: the hero (sharp, darkened) and the film cards (blurred) */
 (() => {
   if (!("IntersectionObserver" in window)) return;
