@@ -357,6 +357,11 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--gold);outline-offse
   <div class="mv" id="av"></div>
 </div></section>
 
+<section class="band panel" id="cinema" hidden><div class="wrap">
+  <div class="whead"><h2>Cinematic <span>reels</span></h2><div class="ph"><p>Cinematic work only: mood, light and movement. Click a clip to watch it.</p><button class="btn shut" type="button" data-shut="cinema">Close ✕</button></div></div>
+  <div class="mv" id="cv"></div>
+</div></section>
+
 <style>
 .words{overflow:hidden;padding-block:clamp(36px,5vw,70px);border-block:1px solid #ffffff12}
 .words .row{white-space:nowrap}
@@ -556,6 +561,10 @@ const projects = [
   {t:"Restaurants", type:"Film", d:"Folie · Lola Taberna · Leopard · Isola · Pomo Dolce · Mazagan", yt:"", img:"folieClub", go:"restos"},
   {t:"Ambiance", type:"Film", d:"Dancers · Shows · Nights out", yt:"", img:"lolaAmb", go:"ambiance"}
 ];
+/* cinematic reels: add YouTube clips here, e.g. {a:"Title", t:"Subtitle", id:"VIDEO_ID"} (vert:true for vertical). The card shows on the site once this has a clip. */
+const cinema = [
+];
+if (cinema.length) projects.push({t:"Cinematic Reels", type:"Film", d:cinema.length + " cinematic clip" + (cinema.length > 1 ? "s" : ""), yt:"", img:"", go:"cinema"});
 const clients = ["Folie Bouznika","Lola Taberna","Isola Bouznika","Mazagan Beach Resort","Folie Cabo Negro","Pomo Dolce","Leopard Marrakech","Fame Agency","AS Salé Basketball","Wydad Basketball","MFitness Gym","Arena Fit"];
 const restos = [
   {n:"Folie", p:"Bouznika", h:"folie.bouznika"},
@@ -702,7 +711,7 @@ document.getElementById("rs").innerHTML = restos.map(r => `<a href="https://www.
 const openPanel = id => { const el = document.getElementById(id); if (!el) return; el.hidden = false; requestAnimationFrame(() => el.scrollIntoView({behavior: "smooth"})); };
 document.querySelectorAll("[data-shut]").forEach(b => b.addEventListener("click", () => { document.getElementById(b.dataset.shut).hidden = true; document.getElementById("work").scrollIntoView({behavior: "smooth"}); }));
 document.querySelectorAll('a[href="#music"]').forEach(a => a.addEventListener("click", e => { e.preventDefault(); openPanel("music"); }));
-if (["#music", "#restos", "#sport", "#ambiance"].includes(location.hash)) openPanel(location.hash.slice(1));
+if (["#music", "#restos", "#sport", "#ambiance", "#cinema"].includes(location.hash)) openPanel(location.hash.slice(1));
 document.getElementById("mv").innerHTML = music.map((m, i) => `<button class="clip" type="button" data-m="${i}">
   <span class="th"><img src="https://i.ytimg.com/vi/${esc(m.id)}/hqdefault.jpg" alt="" loading="lazy" onerror="this.remove()"><span class="no mono">${pad(i + 1)}</span><span class="pl mono"><span class="pi"></span>Play</span></span>
   <b>${esc(m.a)}</b><span class="s">${esc(m.t)}</span></button>`).join("");
@@ -757,6 +766,8 @@ document.getElementById("sv").addEventListener("click", e => { const c = e.targe
 document.getElementById("rv").addEventListener("click", e => { const c = e.target.closest(".clip"); if (!c) return; const v = restoVideos[+c.dataset.s]; open(v.ig ? {ig: v.ig} : v.drive ? {drive: v.drive, vert: v.vert} : {yt: v.id, vert: v.vert}, v.a + " - " + v.t); });
 document.getElementById("av").innerHTML = ambiance.map((v, i) => clipHTML(v, i, i)).join("");
 document.getElementById("av").addEventListener("click", e => { const c = e.target.closest(".clip"); if (!c) return; const v = ambiance[+c.dataset.s]; open(v.ig ? {ig: v.ig} : v.drive ? {drive: v.drive, vert: v.vert} : {yt: v.id, vert: v.vert}, v.a + " - " + v.t); });
+document.getElementById("cv").innerHTML = cinema.map((v, i) => clipHTML(v, i, i)).join("");
+document.getElementById("cv").addEventListener("click", e => { const c = e.target.closest(".clip"); if (!c) return; const v = cinema[+c.dataset.s]; open(v.ig ? {ig: v.ig} : v.drive ? {drive: v.drive, vert: v.vert} : {yt: v.id, vert: v.vert}, v.a + " - " + v.t); });
 document.getElementById("reel").addEventListener("click", () => open({yt: SHOWREEL, list: PLAYLIST}, "Showreel"));
 document.getElementById("lbx").addEventListener("click", close);
 lb.addEventListener("click", e => { if (e.target === lb) close(); });
@@ -776,6 +787,7 @@ const FR = {
   '#music h2': 'Clips <span>musicaux</span>', '#music .ph p': "Clips officiels pour des artistes marocains. Cliquez sur un clip pour le regarder.", '#music .shut': "Fermer ✕",
   '#restos h2': 'Restaurants <span>&amp; lieux</span>', '#restos .ph p': "Les lieux que j'ai filmés et photographiés. Cliquez sur un nom pour voir leur Instagram, ou sur une vidéo pour la regarder.", '#restos .shut': "Fermer ✕",
   '#ambiance h2': 'Ambiance <span>&amp; shows</span>', '#ambiance .ph p': "Danseuses, shows et soirées dans les restaurants et les clubs. Cliquez sur une vidéo pour la regarder.", '#ambiance .shut': "Fermer ✕",
+  '#cinema h2': 'Reels <span>cinématiques</span>', '#cinema .ph p': "Uniquement du cinématique : ambiance, lumière et mouvement. Cliquez sur une vidéo pour la regarder.", '#cinema .shut': "Fermer ✕",
   '#sport h2': 'Couverture <span>sportive</span>', '#sport .ph p': "Football, basket, gym et fitness : matchs, résumés, entraînements et contenus pour les clubs. Cliquez sur une vidéo pour la regarder.", '#sport .shut': "Fermer ✕",
   '#services h2': 'Ce que je <span>crée</span>', '#kit h2': 'Outils &amp; <span>matériel</span>',
   '#kit .cols>div:nth-child(1) h3': "Logiciels", '#kit .cols>div:nth-child(2) h3': "Matériel caméra",
@@ -799,7 +811,8 @@ const projectsFr = [
   ["Clips musicaux", "23 clips officiels pour des artistes marocains"],
   ["Sport", "Football · Basket · Gym & Fitness"],
   ["Restaurants", "Folie · Lola Taberna · Leopard · Isola · Pomo Dolce · Mazagan"],
-  ["Ambiance", "Danseuses · Shows · Soirées"]
+  ["Ambiance", "Danseuses · Shows · Soirées"],
+  ["Reels cinématiques", "Plans cinématiques · Lumière · Mouvement"]
 ];
 const servicesFr = [
   ["Film","Films immobiliers","Visites, présentations et prises de vue drone qui aident les agents à vendre."],
