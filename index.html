@@ -563,8 +563,10 @@ const projects = [
 ];
 /* cinematic reels: add YouTube clips here, e.g. {a:"Title", t:"Subtitle", id:"VIDEO_ID"} (vert:true for vertical). The card shows on the site once this has a clip. */
 const cinema = [
+  {a:"The Last Voyage", t:"Cinematic", mp4:"cinema/the-last-voyage.mp4", img:"cinema/the-last-voyage.jpg"},
+  {a:"Desert Drive", t:"Cinematic", mp4:"cinema/desert-drive.mp4", img:"cinema/desert-drive.jpg"}
 ];
-if (cinema.length) projects.push({t:"Cinematic Reels", type:"Film", d:cinema.length + " cinematic clip" + (cinema.length > 1 ? "s" : ""), yt:"", img:"", go:"cinema"});
+if (cinema.length) projects.push({t:"Cinematic Reels", type:"Film", d:cinema.length + " cinematic clip" + (cinema.length > 1 ? "s" : ""), yt:"", img:cinema[0].img, go:"cinema"});
 const clients = ["Folie Bouznika","Lola Taberna","Isola Bouznika","Mazagan Beach Resort","Folie Cabo Negro","Pomo Dolce","Leopard Marrakech","Fame Agency","AS Salé Basketball","Wydad Basketball","MFitness Gym","Arena Fit"];
 const restos = [
   {n:"Folie", p:"Bouznika", h:"folie.bouznika"},
@@ -748,7 +750,9 @@ const lb = document.getElementById("lb"), box = document.getElementById("lbbox")
 const open = (p, name) => {
   box.classList.toggle("vert", !!(p.ig || p.vert));
   box.classList.toggle("ig", !!p.ig);
-  box.innerHTML = p.ig
+  box.innerHTML = p.mp4
+    ? `<video src="${esc(p.mp4)}" poster="${esc(p.img || "")}" controls autoplay playsinline style="width:100%;height:100%;object-fit:contain;background:#000"></video>`
+    : p.ig
     ? `<iframe src="https://www.instagram.com/reel/${esc(p.ig)}/embed/" title="${esc(name)}" allow="autoplay; encrypted-media; fullscreen" allowfullscreen scrolling="no"></iframe>`
     : p.drive
     ? `<iframe src="https://drive.google.com/file/d/${esc(p.drive)}/preview" title="${esc(name)}" allow="autoplay; fullscreen" allowfullscreen></iframe>`
@@ -767,7 +771,7 @@ document.getElementById("rv").addEventListener("click", e => { const c = e.targe
 document.getElementById("av").innerHTML = ambiance.map((v, i) => clipHTML(v, i, i)).join("");
 document.getElementById("av").addEventListener("click", e => { const c = e.target.closest(".clip"); if (!c) return; const v = ambiance[+c.dataset.s]; open(v.ig ? {ig: v.ig} : v.drive ? {drive: v.drive, vert: v.vert} : {yt: v.id, vert: v.vert}, v.a + " - " + v.t); });
 document.getElementById("cv").innerHTML = cinema.map((v, i) => clipHTML(v, i, i)).join("");
-document.getElementById("cv").addEventListener("click", e => { const c = e.target.closest(".clip"); if (!c) return; const v = cinema[+c.dataset.s]; open(v.ig ? {ig: v.ig} : v.drive ? {drive: v.drive, vert: v.vert} : {yt: v.id, vert: v.vert}, v.a + " - " + v.t); });
+document.getElementById("cv").addEventListener("click", e => { const c = e.target.closest(".clip"); if (!c) return; const v = cinema[+c.dataset.s]; open(v.mp4 ? {mp4: v.mp4, img: v.img} : v.ig ? {ig: v.ig} : v.drive ? {drive: v.drive, vert: v.vert} : {yt: v.id, vert: v.vert}, v.a + " - " + v.t); });
 document.getElementById("reel").addEventListener("click", () => open({yt: SHOWREEL, list: PLAYLIST}, "Showreel"));
 document.getElementById("lbx").addEventListener("click", close);
 lb.addEventListener("click", e => { if (e.target === lb) close(); });
