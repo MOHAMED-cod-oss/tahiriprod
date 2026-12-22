@@ -1029,8 +1029,8 @@ document.getElementById("lang").addEventListener("click", () => setLang(LANG ===
     box.setAttribute("aria-hidden", "true");
     const img = card.querySelector(":scope > img");
     if (img) img.after(box); else card.prepend(box);
-    /* one player on screen, the others warm up the next parts (YouTube streams each one in high quality, so the cards use fewer) */
-    const ps = Array.from({ length: LITE ? 2 : (o.n || 3) }, () => {
+    /* one player on screen while the other warms up the next part: more at once share the connection and lose quality */
+    const ps = Array.from({ length: 2 }, () => {
       const w = document.createElement("span");
       w.className = "p";
       w.style.width = PW + "px";
@@ -1274,7 +1274,7 @@ document.getElementById("lang").addEventListener("click", () => setLang(LANG ===
   const tall = typeof sport !== "undefined" ? sport.filter(v => v.id && v.vert).map(v => v.id) : [];
   const vv = tall.concat(av, rv);
   if (LITE && innerHeight > innerWidth && vv.length) bg(hero, vv, { w: 540, h: 960, cls: "hbg", hero: true, short: true });
-  else bg(hero, mv.concat(sv), { w: 960, h: 540, cls: "hbg", zoom: true, hero: true, n: 3 });
+  else bg(hero, mv.concat(sv), { w: 960, h: 540, cls: "hbg", zoom: true, hero: true });
   bg(frame(0), mv, { next: frame(1) });
   bg(frame(1), sv, { next: frame(2) });
   bg(frame(2), rv, { next: frame(3), w: 540, h: 960, short: true });
