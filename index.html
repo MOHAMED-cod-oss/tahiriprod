@@ -1025,10 +1025,12 @@ document.getElementById("lang").addEventListener("click", () => setLang(LANG ===
     const Q = LITE ? (o.hero ? 2 : 1.5) : Math.min(o.hero ? 4 : 2, Math.max(1, (o.short ? 1080 : o.hero ? TOP : 1600) / ((o.w || 640) * (window.devicePixelRatio || 1))));
     /* how long each part stays: longer on computers for the wide clips, so the next ones have time to reach HD */
     const seg = LITE || o.short ? SEG : 5000;
-    /* a part comes on screen only once YouTube has switched it to HD, or after XTRA ms if the connection is slow */
+    /* a part comes on screen once YouTube has switched it to the quality WANT, or after XTRA ms with at least MIN.
+       Below MIN (a slow connection) it never shows: the HD still picture, or the part before it, stays instead */
     const RANK = ["tiny", "small", "medium", "large", "hd720", "hd1080", "hd1440", "hd2160", "highres"];
     const WANT = LITE ? (o.hero ? 4 : 3) : (o.hero ? 5 : 4);
-    const XTRA = o.short ? 2500 : 15000;
+    const MIN = LITE ? 3 : 4;
+    const XTRA = o.short ? 2500 : 6000;
     const PW = Math.round((o.w || 640) * Q), PH = Math.round((o.h || 360) * Q);
     const box = document.createElement("span");
     box.className = o.cls || "bgv";
@@ -1117,10 +1119,10 @@ document.getElementById("lang").addEventListener("click", () => setLang(LANG ===
     /* a card prepares its players early without playing them (cheap), so its parts are ready soon after it comes near */
     const cue = p => { p.st = "cued"; try { p.pl.cueVideoById(pick(p)); } catch (e) {} };
     const wt = () => cur ? WARM : WARM1;
+    const qual = p => { try { return RANK.indexOf(p.pl.getPlaybackQuality()); } catch (e) { return -1; } };
     const sharp = p => {
-      let q = -1;
-      try { q = RANK.indexOf(p.pl.getPlaybackQuality()); } catch (e) {}
-      return q < 0 || q >= WANT || now() - p.t1 >= wt() + XTRA;
+      const q = qual(p);
+      return q >= WANT || ((q < 0 || q >= MIN) && now() - p.t1 >= wt() + XTRA);
     };
     const warm = p => p.st === "warm" && p.t1 > 0 && now() - p.t1 >= wt() && sharp(p);
     const left = p => { try { return p.pl.getDuration() - p.pl.getCurrentTime(); } catch (e) { return 99; } };
@@ -1148,7 +1150,7 @@ document.getElementById("lang").addEventListener("click", () => setLang(LANG ===
       if (!visible || (!due && cur)) return;
       /* a part too close to the end of its video would stop on screen: fetch another one instead */
       ps.forEach(p => { if (warm(p) && left(p) < seg / 1000 + 1.5) load(p); });
-      const p = ps.find(warm);
+      const p = ps.filter(warm).sort((a, b) => qual(b) - qual(a))[0];
       if (p) show(p);
     };
     const boot = () => {
