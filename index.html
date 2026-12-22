@@ -1017,15 +1017,18 @@ document.getElementById("lang").addEventListener("click", () => setLang(LANG ===
   const bg = (card, ids, o = {}) => {
     if (!card || !ids.length) return;
     /* YouTube picks the stream quality from the player's size in screen pixels: the players are laid out larger and
-       scaled to fit, so they get an HD stream. On computers the big video at the top aims at 4K (YouTube lowers it on a
-       slow connection); the cards aim at 1080p, because several 4K videos at once stop to load */
-    const Q = LITE ? (o.hero ? 2 : 1.5) : Math.min(o.hero ? 4 : 2, Math.max(1, (o.short ? 1080 : o.hero ? 3840 : 1600) / ((o.w || 640) * (window.devicePixelRatio || 1))));
+       scaled to fit, so they get an HD stream. On computers the big video at the top aims at 4K on a fast connection
+       and 1080p on a slow one (the browser's own estimate, which stops at 10 Mbps); the cards aim at 1080p, because
+       several 4K videos at once stop to load */
+    const net = (navigator.connection && navigator.connection.downlink) || 0;
+    const TOP = !net ? 2560 : net >= 9 ? 3840 : 1920;
+    const Q = LITE ? (o.hero ? 2 : 1.5) : Math.min(o.hero ? 4 : 2, Math.max(1, (o.short ? 1080 : o.hero ? TOP : 1600) / ((o.w || 640) * (window.devicePixelRatio || 1))));
     /* how long each part stays: longer on computers for the wide clips, so the next ones have time to reach HD */
     const seg = LITE || o.short ? SEG : 5000;
     /* a part comes on screen only once YouTube has switched it to HD, or after XTRA ms if the connection is slow */
     const RANK = ["tiny", "small", "medium", "large", "hd720", "hd1080", "hd1440", "hd2160", "highres"];
     const WANT = LITE ? (o.hero ? 4 : 3) : (o.hero ? 5 : 4);
-    const XTRA = o.short ? 2500 : 6000;
+    const XTRA = o.short ? 2500 : 15000;
     const PW = Math.round((o.w || 640) * Q), PH = Math.round((o.h || 360) * Q);
     const box = document.createElement("span");
     box.className = o.cls || "bgv";
