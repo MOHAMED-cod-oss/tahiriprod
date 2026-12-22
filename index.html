@@ -296,7 +296,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--gold);outline-offse
 .whead p{margin:0;color:var(--mute);max-width:40ch}
 .stack{display:grid;gap:28px}
 .frame{position:sticky;top:84px;height:min(76vh,660px);border-radius:14px;overflow:hidden;background:var(--g);box-shadow:0 -20px 40px #0009;cursor:pointer;border:0;padding:0;width:100%;color:#fff;text-align:center;font:inherit;display:block}
-.frame img{position:absolute;inset:-12px;width:calc(100% + 24px);height:calc(100% + 24px);object-fit:cover;filter:blur(5px) brightness(.78)}
+.frame img{position:absolute;inset:-12px;width:calc(100% + 24px);height:calc(100% + 24px);object-fit:cover;filter:brightness(.74)}
 .frame .shade{position:absolute;inset:0;background:linear-gradient(180deg,#0007 0%,#0002 40%,#000a 100%)}
 .frame .sp{position:absolute;top:0;bottom:0;width:22px;background:repeating-linear-gradient(180deg,transparent 0 10px,#ffffff2e 10px 22px,transparent 22px 34px);background-size:10px 34px;background-repeat:repeat-y;background-position:center}
 .frame .sp.l{left:4px}.frame .sp.r{right:4px}
@@ -604,10 +604,10 @@ const sport = [
   {g:"Basketball", a:"Wydad Basketball", t:"Game day atmosphere", ig:"DCR56Bct2yF", img:"wac2"}
 ];
 const projects = [
-  {t:"Music videos", type:"Film", d:"23 official clips for Moroccan artists", yt:"CHa6FmcKpT8", img:"", go:"music"},
-  {t:"Sport", type:"Film", d:"Football · Basketball · Gym & Fitness", yt:"OBbWUQD9NLk", img:"", go:"sport"},
-  {t:"Restaurants", type:"Film", d:"Folie · Lola Taberna · Leopard · Isola · Pomo Dolce · Mazagan", yt:"", img:"folieClub", go:"restos"},
-  {t:"Ambiance", type:"Film", d:"Dancers · Shows · Nights out", yt:"", img:"lolaAmb", go:"ambiance"}
+  {t:"Music videos", type:"Film", d:"23 official clips for Moroccan artists", yt:"CHa6FmcKpT8", img:"https://i.ytimg.com/vi/dyLa-0CWKVo/maxres2.jpg", go:"music"},
+  {t:"Sport", type:"Film", d:"Football · Basketball · Gym & Fitness", yt:"OBbWUQD9NLk", img:"https://i.ytimg.com/vi/OBbWUQD9NLk/maxres3.jpg", go:"sport"},
+  {t:"Restaurants", type:"Film", d:"Folie · Lola Taberna · Leopard · Isola · Pomo Dolce · Mazagan", yt:"", img:"https://i.ytimg.com/vi/nfReLrZolv4/oar2.jpg", go:"restos"},
+  {t:"Ambiance", type:"Film", d:"Dancers · Shows · Nights out", yt:"", img:"https://i.ytimg.com/vi/RS1i8SQjloo/oar2.jpg", go:"ambiance"}
 ];
 /* cinematic reels: add YouTube clips here, e.g. {a:"Title", t:"Subtitle", id:"VIDEO_ID"} (vert:true for vertical). The card shows on the site once this has a clip. */
 const cinema = [
