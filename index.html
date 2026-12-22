@@ -1017,9 +1017,9 @@ document.getElementById("lang").addEventListener("click", () => setLang(LANG ===
   const bg = (card, ids, o = {}) => {
     if (!card || !ids.length) return;
     /* YouTube picks the stream quality from the player's size in screen pixels: the players are laid out larger and
-       scaled to fit, so they get an HD stream. On computers the size aims at 1080p: enough for the page, while 1440p
-       or 4K made the videos stop to load when several played at once */
-    const Q = LITE ? (o.hero ? 2 : 1.5) : Math.min(2, Math.max(1, (o.short ? 1080 : o.hero ? 1920 : 1600) / ((o.w || 640) * (window.devicePixelRatio || 1))));
+       scaled to fit, so they get an HD stream. On computers the big video at the top aims at 4K (YouTube lowers it on a
+       slow connection); the cards aim at 1080p, because several 4K videos at once stop to load */
+    const Q = LITE ? (o.hero ? 2 : 1.5) : Math.min(o.hero ? 4 : 2, Math.max(1, (o.short ? 1080 : o.hero ? 3840 : 1600) / ((o.w || 640) * (window.devicePixelRatio || 1))));
     /* how long each part stays: longer on computers for the wide clips, so the next ones have time to reach HD */
     const seg = LITE || o.short ? SEG : 5000;
     /* a part comes on screen only once YouTube has switched it to HD, or after XTRA ms if the connection is slow */
