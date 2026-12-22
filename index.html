@@ -542,6 +542,9 @@ footer .rec i{width:8px;height:8px;border-radius:50%;background:#ff3b30;animatio
 const PLAYLIST = "PLqVfHp-ZCj4_Vnl80aN1ukf9NnhBR1JGS";
 const SHOWREEL = "CHa6FmcKpT8";
 const HERO_IMG = "";
+/* HERO_VIDEO : a video file that plays first at the top on computers, e.g. "hero.mp4" (1920x1080, 10 Mbps or more).
+   Empty: the top starts with a sharp picture, then the HD parts of the YouTube videos */
+const HERO_VIDEO = "";
 const music = [
   {a:"Meed Bilal", t:"Dada 7yani", id:"dyLa-0CWKVo"},
   {a:"EDDMO", t:"L'Ghram", id:"33WoNruYwGM"},
@@ -933,7 +936,7 @@ document.getElementById("lang").addEventListener("click", () => setLang(LANG ===
    and the YouTube parts carry on as before. Computers only: phones keep the YouTube parts until vertical clips are added */
 (() => {
   const hero = document.querySelector("#top.hero");
-  if (!hero) return;
+  if (!hero || !HERO_VIDEO) return;
   if (matchMedia("(max-width: 820px), (pointer: coarse)").matches) return;
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   if (navigator.connection && navigator.connection.saveData) return;
@@ -948,7 +951,7 @@ document.getElementById("lang").addEventListener("click", () => setLang(LANG ===
   const v = document.createElement("video");
   v.muted = true; v.defaultMuted = true; v.loop = false; v.autoplay = true; v.playsInline = true;
   v.setAttribute("muted", ""); v.setAttribute("playsinline", ""); v.preload = "auto";
-  v.poster = "hero-poster.jpg"; v.src = "hero.mp4";
+  v.poster = "hero-poster.jpg"; v.src = HERO_VIDEO;
   v.setAttribute("aria-hidden", "true");
   box.appendChild(v);
   hero.appendChild(box);
@@ -1058,14 +1061,14 @@ document.getElementById("lang").addEventListener("click", () => setLang(LANG ===
     addEventListener("resize", fit);
 
     const order = ids.slice().sort(() => Math.random() - 0.5);
-    /* the hero shows the cover picture of its first video at once, slowly zooming, until the video itself is ready */
+    /* the hero shows an HD picture from its first video (or its cover) at once, slowly zooming, until the video itself is ready */
     let poster = null;
     if (o.hero) {
       poster = document.createElement("img");
       poster.alt = "";
       poster.decoding = "async";
       try { poster.fetchPriority = "high"; } catch (e) {}
-      const tries = o.short ? ["oardefault", "hqdefault"] : ["maxresdefault", "hq720", "hqdefault"];
+      const tries = o.short ? ["oar2", "oardefault", "hqdefault"] : ["maxres2", "maxresdefault", "hq720", "hqdefault"];
       let ti = 0;
       const setSrc = () => { poster.src = "https://i.ytimg.com/vi/" + order[0] + "/" + tries[ti] + ".jpg"; };
       poster.onerror = () => { if (++ti < tries.length) setSrc(); else poster.remove(); };
