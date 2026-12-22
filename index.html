@@ -542,9 +542,12 @@ footer .rec i{width:8px;height:8px;border-radius:50%;background:#ff3b30;animatio
 const PLAYLIST = "PLqVfHp-ZCj4_Vnl80aN1ukf9NnhBR1JGS";
 const SHOWREEL = "CHa6FmcKpT8";
 const HERO_IMG = "";
-/* HERO_VIDEO : a video file that plays first at the top on computers, e.g. "hero.mp4" (1920x1080, 10 Mbps or more).
+/* HERO_VIDEO : the video that plays first at the top on computers, before the YouTube parts. Three files with this name:
+   -av1.mp4 (light and sharp, for recent browsers), .mp4 (H.264, for the others) and .jpg (its first picture).
    Empty: the top starts with a sharp picture, then the HD parts of the YouTube videos */
-const HERO_VIDEO = "hero.mp4";
+const HERO_VIDEO = "hero-2";
+/* resolved when the YouTube parts may start loading: near the end of the first video, so they do not slow it down */
+let INTRO = Promise.resolve();
 const music = [
   {a:"Meed Bilal", t:"Dada 7yani", id:"dyLa-0CWKVo"},
   {a:"EDDMO", t:"L'Ghram", id:"33WoNruYwGM"},
@@ -943,31 +946,48 @@ document.getElementById("lang").addEventListener("click", () => setLang(LANG ===
   const st = document.createElement("style");
   st.textContent = ".hero{isolation:isolate}.hero .hvid{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none;background:#050505;transition:opacity 1.2s ease}" +
     ".hero .hvid.out{opacity:0}" +
-    ".hero .hvid video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(.8) saturate(1.05)}" +
+    ".hero .hvid video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(.92)}" +
     ".hero .hvid::after{content:'';position:absolute;inset:0;background:radial-gradient(80% 75% at 50% 45%,transparent 0%,rgba(5,5,5,.45) 100%),linear-gradient(180deg,rgba(5,5,5,.35) 0%,rgba(5,5,5,.12) 40%,rgba(5,5,5,.85) 100%)}";
   document.head.appendChild(st);
   const box = document.createElement("div");
   box.className = "hvid";
   const v = document.createElement("video");
-  v.muted = true; v.defaultMuted = true; v.loop = false; v.autoplay = true; v.playsInline = true;
+  v.muted = true; v.defaultMuted = true; v.loop = false; v.playsInline = true;
   v.setAttribute("muted", ""); v.setAttribute("playsinline", ""); v.preload = "auto";
-  v.poster = "hero-poster.jpg"; v.src = HERO_VIDEO;
+  v.poster = HERO_VIDEO + ".jpg";
+  const src = (f, t) => { const e = document.createElement("source"); e.src = f; e.type = t; v.appendChild(e); return e; };
+  src(HERO_VIDEO + "-av1.mp4", 'video/mp4; codecs="av01.0.08M.10"');
+  const last = src(HERO_VIDEO + ".mp4", "video/mp4");
   v.setAttribute("aria-hidden", "true");
   box.appendChild(v);
   hero.appendChild(box);
-  let done = false;
+  let done = false, ready = false, seen = true, release;
+  INTRO = new Promise(r => { release = r; });
+  const near = () => {
+    const d = v.duration;
+    if (!(d > 0)) return;
+    const b = v.buffered;
+    if (v.currentTime > d - 15 || (b.length && b.end(b.length - 1) > d - .5 && b.start(b.length - 1) <= v.currentTime)) release();
+  };
+  v.addEventListener("timeupdate", near);
+  v.addEventListener("progress", near);
   const finish = () => {
     if (done) return;
     done = true;
+    release();
     box.classList.add("out");
     setTimeout(() => box.remove(), 1400);
   };
   v.addEventListener("ended", finish);
-  v.addEventListener("error", () => { box.remove(); done = true; });
-  const play = () => { if (done) return; const r = v.play(); if (r && r.catch) r.catch(finish); };
-  play();
+  last.addEventListener("error", () => { box.remove(); done = true; release(); });
+  v.addEventListener("error", () => { box.remove(); done = true; release(); });
+  const play = () => { if (done || !ready || !seen) return; const r = v.play(); if (r && r.catch) r.catch(e => { if (e.name !== "AbortError") finish(); }); };
+  /* it starts once enough is loaded to play to the end without stopping, or after 8 s; its first picture shows until then */
+  const start = () => { if (!ready) { ready = true; play(); } };
+  v.addEventListener("canplaythrough", start);
+  setTimeout(start, 8000);
   /* pause while the hero is off screen, resume when it comes back */
-  if ("IntersectionObserver" in window) new IntersectionObserver(es => { if (done) return; es[0].isIntersecting ? play() : v.pause(); }, { threshold: 0.02 }).observe(hero);
+  if ("IntersectionObserver" in window) new IntersectionObserver(es => { if (done) return; seen = es[0].isIntersecting; seen ? play() : v.pause(); }, { threshold: 0.02 }).observe(hero);
 })();
 /* moving backgrounds made of short parts of the clips: the hero and the film cards (sharp, darkened) */
 (() => {
@@ -1013,7 +1033,7 @@ document.getElementById("lang").addEventListener("click", () => setLang(LANG ===
      is not slowed down at page load, and have a first part ready before they come into view */
   let openGate;
   const gate = new Promise(r => { openGate = r; });
-  setTimeout(() => openGate(), 15000);
+  INTRO.then(() => setTimeout(() => openGate(), 15000));
   const bg = (card, ids, o = {}) => {
     if (!card || !ids.length) return;
     /* YouTube picks the stream quality from the player's size in screen pixels: the players are laid out larger and
@@ -1236,7 +1256,7 @@ document.getElementById("lang").addEventListener("click", () => setLang(LANG ===
       if (visible) {
         clearTimeout(tdT);
         if (!started) {
-          if (o.hero) startUp();
+          if (o.hero) INTRO.then(() => { if (visible) startUp(); });
           /* on phones a section gets its players only once it stays in view, not while the page scrolls past it */
           else if (LITE && gateOpen) { clearTimeout(stT); stT = setTimeout(() => { if (visible) startUp(); }, 700); }
           return;
