@@ -633,9 +633,10 @@ const cinema = [
   {a:"Derby Casablanca", t:"RCA vs WAC · Cinematic", id:"OBbWUQD9NLk"}
 ];
 if (cinema.length) projects.push({t:"Cinematic Reels", type:"Film", d:cinema.length + " cinematic clip" + (cinema.length > 1 ? "s" : ""), yt:"", img:cinema[0].img, go:"cinema"});
-/* color grading before/after, same frame twice: {a:"Title", t:"Subtitle", before:"grade/x-raw.jpg", after:"grade/x-color.jpg"}; add id:"YouTube ID" for a Watch button; for video add video:true and img:"poster.jpg". The first pair also moves on the project card. The card shows once this has an item. */
+/* color grading before/after, same frame twice: {a:"Title", t:"Subtitle", before:"grade/x-raw.jpg", after:"grade/x-color.jpg"}; add id:"YouTube ID" for a Watch button; for video add video:true and img:"poster.jpg". The first pair also moves on the project card. Without before, the picture shows alone, marked FINAL, until its raw frame is added. The card shows once this has an item. */
 const grade = [
   {a:"Bar Scene", t:"Raw to Final · Color grading", before:"grade/bar-scene-raw.jpg", after:"grade/bar-scene-color.jpg"},
+  {a:"Candlelight", t:"Final grade", after:"grade/candlelight-color.jpg"},
   {a:"FX3 – FX6", t:"Raw to Final · Color grading", id:"lGqgyKWp4W0"},
   {a:"Music Video Grade", t:"Clip · Before / After", id:"SqHKcDXxjY4"},
   {a:"The Grade", t:"Color grading · Before / After", id:"ToH0A06Ag1s"}
@@ -848,7 +849,7 @@ document.getElementById("cv").innerHTML = cinema.map((v, i) => clipHTML(v, i, i)
 document.getElementById("cv").addEventListener("click", e => { const c = e.target.closest(".clip"); if (!c) return; const v = cinema[+c.dataset.s]; open(v.mp4 ? {mp4: v.mp4, img: v.img} : v.ig ? {ig: v.ig} : v.drive ? {drive: v.drive, vert: v.vert} : {yt: v.id, vert: v.vert}, v.a + " - " + v.t); });
 {
 const mk = (src, cls, vid) => vid ? `<video class="${cls}" src="${esc(src)}" muted loop playsinline autoplay preload="metadata"></video>` : `<img class="${cls}" src="${esc(src)}" alt="" loading="lazy" draggable="false">`;
-document.getElementById("bag").innerHTML = grade.map((g, i) => g.id && !g.before ? `<div class="ba"><figure><button class="bx yt" type="button" data-i="${i}" style="display:block;width:100%;border:0;padding:0;cursor:pointer"><img src="https://i.ytimg.com/vi/${esc(g.id)}/hqdefault.jpg" alt=""><span class="lb2 l mono">BEFORE</span><span class="lb2 r mono">AFTER</span><span class="pl mono" style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);padding:12px 20px;background:#e3162bee;color:#fff;border-radius:40px;letter-spacing:.2em;font-size:12px">▶ PLAY</span></button><b>${esc(g.a)}</b><span class="s">${esc(g.t || "")}</span></figure></div>` : `<div class="ba"><figure><div class="bx wipe">${mk(g.after, "af", g.video)}${mk(g.before, "bf", g.video)}<span class="hd"></span><span class="lb2 l mono">RAW</span><span class="lb2 r mono">COLOR</span></div><b>${esc(g.a)}</b><span class="s">${esc(g.t || "")}</span>${g.id ? `<br><button class="go mono" type="button" data-i="${i}">▶ Watch</button>` : ""}</figure></div>`).join("");
+document.getElementById("bag").innerHTML = grade.map((g, i) => g.id && !g.before ? `<div class="ba"><figure><button class="bx yt" type="button" data-i="${i}" style="display:block;width:100%;border:0;padding:0;cursor:pointer"><img src="https://i.ytimg.com/vi/${esc(g.id)}/hqdefault.jpg" alt=""><span class="lb2 l mono">BEFORE</span><span class="lb2 r mono">AFTER</span><span class="pl mono" style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);padding:12px 20px;background:#e3162bee;color:#fff;border-radius:40px;letter-spacing:.2em;font-size:12px">▶ PLAY</span></button><b>${esc(g.a)}</b><span class="s">${esc(g.t || "")}</span></figure></div>` : `${!g.before ? `<div class="ba"><figure><div class="bx" style="cursor:default">${mk(g.after, "af", g.video)}<span class="lb2 r mono">FINAL</span></div>` : `<div class="ba"><figure><div class="bx wipe">${mk(g.after, "af", g.video)}${mk(g.before, "bf", g.video)}<span class="hd"></span><span class="lb2 l mono">RAW</span><span class="lb2 r mono">COLOR</span></div>`}<b>${esc(g.a)}</b><span class="s">${esc(g.t || "")}</span>${g.id ? `<br><button class="go mono" type="button" data-i="${i}">▶ Watch</button>` : ""}</figure></div>`).join("");
 document.getElementById("bag").addEventListener("click", e => { const c = e.target.closest(".bx.yt,.go"); if (!c) return; const g = grade[+c.dataset.i]; open({yt: g.id}, g.a + " - " + g.t); });
 /* the line sweeps from side to side by itself while it is on screen; dragging takes it over, and it goes on 2.5 s later */
 const sweep = (el, drag) => {
@@ -884,7 +885,7 @@ const sweep = (el, drag) => {
     sweep(card.querySelector(".wipe"), false);
   }
 }
-document.querySelectorAll("#bag .bx:not(.yt)").forEach(bx => {
+document.querySelectorAll("#bag .bx.wipe").forEach(bx => {
   sweep(bx, true);
   const vs = bx.querySelectorAll("video");
   if (vs.length === 2) setInterval(() => { if (Math.abs(vs[0].currentTime - vs[1].currentTime) > .12) vs[1].currentTime = vs[0].currentTime; }, 800);
