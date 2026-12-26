@@ -560,7 +560,7 @@ const HERO_VIDEO = "hero-2";
 /* resolved when the YouTube parts may start loading: near the end of the first video, so they do not slow it down */
 let INTRO = Promise.resolve();
 const music = [
-  {a:"Meed Bilal", t:"Dada 7yani", id:"dyLa-0CWKVo"},
+  {a:"Meed Bilal", t:"Dada 7yani", id:"dyLa-0CWKVo", front:false},
   {a:"EDDMO", t:"L'Ghram", id:"33WoNruYwGM"},
   {a:"Saad Majatni", t:"3rada", id:"j5HgY-8_0eg"},
   {a:"NIGO", t:"7ali", id:"CHa6FmcKpT8"},
@@ -620,8 +620,9 @@ const sport = [
   {g:"Basketball", a:"Wydad Basketball", t:"The shot vs the result", ig:"DHKCuHCtn_z", img:"wac1"},
   {g:"Basketball", a:"Wydad Basketball", t:"Game day atmosphere", ig:"DCR56Bct2yF", img:"wac2"}
 ];
+/* z: enlarges the card's picture, to hide the black bars of a wide clip */
 const projects = [
-  {t:"Music videos", type:"Film", d:"23 official clips for Moroccan artists", yt:"CHa6FmcKpT8", img:"https://i.ytimg.com/vi/dyLa-0CWKVo/maxres2.jpg", go:"music"},
+  {t:"Music videos", type:"Film", d:"23 official clips for Moroccan artists", yt:"CHa6FmcKpT8", img:"https://i.ytimg.com/vi/tYnMkN3xq-M/maxres3.jpg", z:1.3, go:"music"},
   {t:"Sport", type:"Film", d:"Football · Basketball · Gym & Fitness", yt:"OBbWUQD9NLk", img:"https://i.ytimg.com/vi/OBbWUQD9NLk/maxres3.jpg", go:"sport"},
   {t:"Restaurants", type:"Film", d:"Folie · Lola Taberna · Leopard · Isola · Pomo Dolce · Mazagan", yt:"", img:"https://i.ytimg.com/vi/nfReLrZolv4/oar2.jpg", go:"restos"},
   {t:"Ambiance", type:"Film", d:"Dancers · Shows · Nights out", yt:"", img:"https://i.ytimg.com/vi/RS1i8SQjloo/oar2.jpg", go:"ambiance"}
@@ -724,7 +725,7 @@ document.getElementById("stack").innerHTML = projects.map((p, i) => {
   const src = p.img ? esc(THUMBS[p.img] || p.img) : (p.yt ? `https://i.ytimg.com/vi/${esc(p.yt)}/maxresdefault.jpg` : "");
   const fb = `if(!this.dataset.f&&this.src.includes('maxres')){this.dataset.f=1;this.src=this.src.replace('maxresdefault','hqdefault')}else{this.remove()}`;
   return `<button class="frame" type="button" data-i="${i}" style="--g:${tints[i % tints.length]}">
-    ${src ? `<img src="${src}" alt="${esc(p.t)} – ${esc(p.d)}" loading="lazy" onerror="${fb}">` : ""}
+    ${src ? `<img src="${src}" alt="${esc(p.t)} – ${esc(p.d)}" loading="lazy"${p.z ? ` style="transform:scale(${p.z})"` : ""} onerror="${fb}">` : ""}
     <span class="shade"></span><span class="sp l"></span><span class="sp r"></span>
     <span class="tl mono">${p.type === "Photo" ? "◐" : "▶"} ${esc(p.type)}</span>
     <span class="tr2 mono">${pad(i + 1)} / ${pad(n)}</span>
@@ -1328,7 +1329,8 @@ document.getElementById("lang").addEventListener("click", () => setLang(LANG ===
   };
 
   const frame = i => document.querySelector('.frame[data-i="' + i + '"]');
-  const mv = typeof music !== "undefined" ? music.map(m => m.id).filter(Boolean) : [];
+  /* front:false keeps a clip out of the moving pictures of the home page; it stays in the Music videos list */
+  const mv = typeof music !== "undefined" ? music.filter(m => m.front !== false).map(m => m.id).filter(Boolean) : [];
   /* sport: only the horizontal YouTube videos, so the picture fills the frame */
   const sv = typeof sport !== "undefined" ? sport.filter(v => v.id && !v.vert).map(v => v.id) : [];
   /* restaurants: the vertical YouTube reels, in a tall player so the picture fills the wide frame */
